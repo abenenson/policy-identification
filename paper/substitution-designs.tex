@@ -1,0 +1,286 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,longtable,float}
+\usepackage[hidelinks,pdfauthor={Adam Benenson},pdftitle={Substitution designs for identifying a copy network}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\trans}{^{\mathsf T}}
+\title{Substitution designs for identifying a copy network}
+\author{Adam Benenson}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An experiment can force a set of programs in a loopless copy network to return assigned bits. Each player’s total copying probability is at most $0<p<1$. Which sets and which root lists identify the routing? The ordered-pair condition of Hyttinen, Eberhardt and Hoyer gives the one-root criterion even with an unknown installation law. For independent fair installations, repeat observations supply additional information. Three players with identical membership patterns require four roots with three at one label; two identical patterns require two roots with a repeat when no class is larger. For distinct patterns with incomplete coverage, two distinct roots suffice up to copying budget $1/3$ on two through four labels and for peelable designs in any size. Above $1/3$ every separating design with a missing pair requires a repeat.
+\end{abstract}
+
+\section{Designing experiments with binary returns}
+A controller can replace a set of programs by constants, run individual programs and record their terminal bits. She can change the assignment across episodes. The design problem is to learn every call weight, including which calls never occur. Our companion paper treats the different task of deciding whether changing one player's code pays at a specified outcome \cite{compA}. Here the information in repeated measurements depends on the incidence pattern of the available substitutions.
+
+Hyttinen, Eberhardt and Hoyer (HEH) \cite[Theorem~15]{heh} give a directional pair condition for recovering coefficients in cyclic linear systems under interventions. Each caller must sometimes be left free while each distinct target is forced. Assigned bits and single binary root returns recover the same first-entry effects by contrasts. HEH's Corollary~16 treats joint recovery with unrestricted disturbance covariance. In our fair-sign model the source covariance is known and the disturbance scales are fixed by the routing. Distinct-root correlations can then recover weights even with missing directional coverage. A cap on repeats creates a further obstacle: each unobserved variance corresponds to a second execution at the same label.
+
+For any finite size we determine when one root suffices, when two suffice with repeats, and when three players with identical patterns force the passive four-root cutoff. In a separating but incompletely covering design the last question is whether two \emph{distinct} roots suffice. The answer changes at a row budget of one third for common-endpoint and peelable designs, including separating union-closed families. We classify every design on two through four labels. All budgets refer to exact laws across the assignments, not to the number of episodes needed to estimate a law.
+
+\section{Copy networks and substitution data}\label{sec:experiment}
+We use the copy programs and stack execution law of the decision paper \cite{compA,library}. On $n\ge2$ labels let $Q$ be a nonnegative matrix with zero diagonal and row sums at most $0<p<1$. Each invocation at $i$ returns the installed sign $S_i$ with probability $d_i=1-\sum_jQ_{ij}$, or copies a fresh call to $j$ with probability $Q_{ij}$. The tail probability for $m$ successive calls is at most $p^m$. Writing $D=\operatorname{diag}(d_i)$, the stopping probabilities $B_{ih}$ obey $B=D+QB$. Thus $B=(I-Q)^{-1}D$ is invertible, its rows are probability vectors, and the conditional mean signed returns are $Y=BS$. Except in the law-general statements, the signs are independent and fair.
+
+Write $H_{ik}$ for the probability that a chain from $i$ first enters $k$ before stopping, counting its starting point. First entry gives $B_{ik}=H_{ik}B_{kk}$, $H_{kk}=1$ and $H_{ik}\le p$ for $i\ne k$. In particular each column has a unique maximum at its own label. For independent fair signs, two independent roots conditional on $S$ have cross moment $G_{ik}=(BB^\mathsf{T})_{ik}$. The diagonal $G_{ii}$ requires a second root at $i$.
+
+The experimenter chooses a cut $J$ from a family $\mathcal J$, or uses the empty cut. An assignment fixes every return at a label in $J$, including recursive returns. The observer receives terminal bits from at most $t$ roots, with at most $r$ at any label. Roots use independent coins conditional on the episode's installation. Agreement means equal joint laws for every such list under every cut and assignment; identification means that agreement forces equal routings. Budgets are ordered componentwise.
+
+Zero the rows of $Q$ on $J$ to obtain $Q^J$, with stopping matrix $B^J$. Since visiting $k\in J$ ends that call, $A^J_{ik}=B^J_{ik}$ is the probability that the first entry into $J$ from $i$ is at $k$. With fair signs the signed mean at $i$ is $\sum_{k\in J}A^J_{ik}c_k$ for assigned signs $c_k$. Comparing assignments recovers the coefficients. For arbitrary laws the contrast cancels the offset from the unforced signs.
+
+Call $(k,i)$ \emph{covered} if $k\ne i$ and some allowed set forces target $i$ while leaving caller $k$ free. The \emph{pair condition} is coverage of all such ordered pairs. In the experiment-design terminology of Hyttinen, Eberhardt and Hoyer \cite{hehdesign} this is a completely separating system \cite{dickson,spencer}. The weaker requirement that all labels have distinct membership patterns is a separating system. Labels with the same pattern are \emph{twins}. The one-root recovery criterion and its converse uniform over all laws carry Theorem~15 of \cite{heh} over to binary observations. Corollary~16 there treats unrestricted disturbance covariances. Here fair signs give $G=BB^\mathsf{T}$, so distinct-root pairs constrain the missing effects even when the pair condition fails.
+
+\begin{lemma}[Principal blocks and covered effects; written derivation]\label{lem:block}
+For every $J$, $B_{JJ}$ and $H_{JJ}$ are invertible, and $B_{\cdot J}=A^JB_{JJ}$, $H_{\cdot J}=A^JH_{JJ}$. Full knowledge of $H$ determines $Q$.
+\end{lemma}
+\begin{proof}
+Let $F=I-Q$ and $K=V\setminus J$. Both $F$ and $F_{KK}$ are invertible by the row bound. Block elimination makes the Schur complement of $F_{KK}$ invertible with inverse $(F^{-1})_{JJ}$. Right multiplication by $D_{JJ}$ gives invertible $B_{JJ}$; positive column scaling gives $H_{JJ}$. For $J=V$ use $F$ itself and for $J=\varnothing$ the claim is vacuous. Condition on the first visit to $J$ to obtain the two factorizations. For $J=V$ the vector $s=H^{-1}\one$ is the diagonal of $B$ since $B\one=\one$. Thus $B=H\operatorname{diag}(s)$. In $B^{-1}=D^{-1}(I-Q)$ the diagonal recovers $D$ by looplessness and the off-diagonal entries then recover every weight.
+\end{proof}
+
+\section{What one root and one repeat identify}
+\begin{theorem}[Single-player substitutions; Lean]\label{act:A}
+Suppose the allowed nonempty cuts are exactly the singletons of $n-u$ players. The remaining $u$ players cannot be forced. The following budgets are necessary and sufficient for uniform identification of $Q$. A pair denotes a componentwise lower bound.
+\[
+\begin{array}{c|cccc}
+u & 0 & 1 & 2 & \ge3\\ \hline
+0<p\le1/3 & (1,1)&(2,1)&(2,2)&(4,3)\\
+1/3<p<1 & (1,1)&(2,2)&(2,2)&(4,3)
+\end{array}
+\]
+\end{theorem}
+
+The proof of the singleton table follows Theorem~\ref{act:E}, after both bounds at one third have been established.
+
+\begin{theorem}[Simultaneous substitutions; Lean]\label{act:B}
+If the largest twin class has size at least three, the sharp cutoff is $(4,3)$. If its size is two, the cutoff is $(2,2)$. The cutoff is $(1,1)$ exactly under the pair condition. For distinct membership patterns and an uncovered pair, $(2,2)$ suffices and every identifying budget dominates $(2,1)$.
+\end{theorem}
+\begin{proof}
+Under complete coverage, for each $i\ne k$ choose a cut $J$ containing $k$ and omitting $i$. First entry gives $H_{ik}=\sum_{\ell\in J} A^J_{i\ell}H_{\ell k}$. The coefficients sum to at most $p$ because $i$ must call before reaching $J$. This argument needs only coverage into the particular target $k$. Fix that target. The discrepancy $\Delta_k=H_{kk}-H^\prime_{kk}$ is zero. For $i\ne k$ the entry identity gives $|\Delta_i|\le\sum_{\ell\in J}A^J_{i\ell}|\Delta_\ell|\le p\max_{l\ne k}|\Delta_l|$. Taking the maximum over $i\ne k$ forces it to vanish. The columns determine $B$ and $Q$ by Lemma~\ref{lem:block}. For a missing pair $(i,k)$, adding an isolated edge $i\to k$ to the empty routing preserves all one-root probabilities: if the caller is forced, its row disappears, and otherwise the target and caller have zero mean. A zero-run experiment gives no information even under full coverage.
+
+With a repeat, pair moments also give $BB^\mathsf{T}$. For channels $B,C$ with equal data, $B^{-1}C$ is orthogonal. The first-entry identity gives $B_{\cdot J}=A^J B_{JJ}$, and likewise for $C$. Lemma~\ref{lem:block} gives invertible principal blocks. Hence the common absorption columns span the same subspace as $B_{\cdot J}$ and $C_{\cdot J}$. Writing $E_J=\operatorname{span}\{e_h:h\in J\}$, this equality is $BE_J=CE_J$. Multiplication by $B^{-1}$ gives $E_J=(B^{-1}C)E_J$. Orthogonality then preserves $E_J^\perp$ as well. It acts separately on the twin classes and fixes the vector of ones in each. Indeed, the entries between different membership patterns vanish by invariance of each coordinate subspace and its complement. In dimension two the orthogonal complement of the fixed vector $(1,1)$ is the line spanned by $(1,-1)$, on which only signs are possible. Hence the action is identity or interchange. An interchange contradicts the strict maximum of each stopping column at its own label. Thus classes of size at most two give $B=C$. Conversely, reversing one edge at the same positive rate on two twins leaves fair marginals and the same pair moment on the free pair, defeating every list without repeats; with zero or one root it is likewise invisible. The opposite oriented triangles on three twins have identical laws for total length at most three or multiplicity at most two, while passive $(4,3)$ identifies the routing \cite{compA}. Extra isolated roots supply independent factors. Every substitution either erases the differing rows on these vertices or leaves them untouched.
+\end{proof}
+
+\begin{theorem}[Budgets above one third; Lean]\label{act:C}
+For $1/3<p<1$, the cutoff for a design with distinct membership patterns and any missing pair is exactly $(2,2)$. Together with Theorem~\ref{act:B} this leaves three possibilities at these budgets.
+\end{theorem}
+\begin{proof}
+On an uncovered pair take $z\to x$ at rate $b=\min(p,2/5)$ and $x\to z$ at rate $a$. Set all other edges to zero, with the missing direction chosen so that a set containing $z$ also contains $x$. When $x$ is free, neither row is cut; when $x$ is forced its outgoing rate disappears. In the passive pair, writing $v=(1-a)/(1-ab)$, the cross moment is $2bv^2-(1+b)v+1$. The two rates $a=0$ and $a=(3b-1)/(b(1+b))$ have the same cross moment, and the latter lies in $(0,b]$. Single roots have zero passive means, so that cross moment gives the entire distinct-root law on the pair. Isolated roots supply independent fair bits or their assigned constants.
+\end{proof}
+
+\paragraph{Sampling at the boundary (written).}
+At $b=p=1/3$ the cross moment in the preceding proof changes only quadratically near $a=0$:
+\[
+ g(a)-g(0)=\tfrac23(1-v)^2=\frac{8a^2}{3(3-a)^2}.
+\]
+If $x$ is forced, the two models coincide. Otherwise neither endpoint is forced and each can be queried at most once when $r=1$. Their four passive cell masses $(1\pm g)/4$ stay bounded away from zero near $a=0$, so the cellwise chi-squared bound gives KL divergence $O(a^4)$ per episode. Isolated bits have identical independent laws. An adaptive root list within a fixed cut reads a function of this full distinct-label pool and private randomness. Data processing and the conditional KL chain rule across resets preserve the bound per episode, even when the next cut depends on past answers. Estimating $a$ to accuracy $a/3$ at both alternatives with error probability $\alpha\le1/4$ distinguishes them, requiring $\Omega(a^{-4}\log(1/\alpha))$ episodes by binary testing. The corresponding causal choice has price $a/2$, varying with $a$; the passive fixed-price bound in the companion paper \cite{compA} concerns a different experiment.
+
+\begin{theorem}[Uniformity over installation laws; Lean]\label{act:D}
+Under the pair condition, one-root laws after substitutions identify the routing even if the two candidates use different, unknown and correlated installation laws. If an ordered pair is uncovered, two different routings under the same shared fair sign agree on every passive and substituted list, at all budgets.
+\end{theorem}
+\begin{proof}
+For any law, the one-root mean is the same linear function of the assigned constants plus an offset independent of those constants. Flipping one sign cancels the offset within each candidate, giving the common $A^J$ and the contraction of Theorem~\ref{act:B}. For the converse use the single-edge witness. When its caller is forced the edge disappears; when the caller is free so is its target, and both return the shared sign. This is a worst case over laws. For example, unknown full-support correlated laws already admit passive recovery by the occupied-vertex theorem of \cite{compA} at $(4,3)$.
+\end{proof}
+
+\section{Recovery at the one-third boundary}
+\begin{theorem}[A common target or caller; Lean]\label{act:E}
+Suppose at least one pair is uncovered and all uncovered pairs share their target, or all share their caller. For $0<p\le1/3$ the cutoff is $(2,1)$.
+\end{theorem}
+\begin{proof}
+Let the common missing target be $z$, let $I=V\setminus\{z\}$, and write $C$ for the second channel, with routing $R$. Coverage gives every column $H_{\cdot k}$ for $k\in I$. Put $\delta_k=B_{kk}-C_{kk}$. Since $B_{ik}=H_{ik}B_{kk}$ and rows sum to one, $v_i:=\sum_{k\in I}H_{ik}\delta_k=C_{iz}-B_{iz}$, including for $i=z$.
+
+For $i\in I$, count the last call into $z$ before stopping there. The expected number of visits to $k$ is $B_{ik}/d^Q_k$, since at each visit the conditional chance of stopping there is $d^Q_k$ and stopping can occur only once. Starting outside $z$, each path stopping at $z$ has a unique last call into $z$; each visit contributes $Q_{kz}d^Q_z$ to the probability of making the final call. Thus
+\[
+ B_{iz}+C_{iz}=\sum_{k\in I}H_{ik}m_k,\qquad
+ m_k=B_{kk}Q_{kz}d^Q_z/d^Q_k+C_{kk}R_{kz}d^R_z/d^R_k\ge0 .
+\]
+Twice the difference of $G_{iz}$ at the two candidates, using $2(ab-cd)=(a-c)(b+d)+(a+c)(b-d)$, is zero. The terms from $I$ give $2\sum_{k\in I} H_{ik}H_{zk}(B_{kk}+C_{kk})\delta_k$. The remaining term is $-v_i(B_{zz}+C_{zz})-v_z(B_{iz}+C_{iz})$. Substitution yields
+\[
+ \sum_{k\in I}H_{ik}(c_k\delta_k+v_zm_k)=0,\qquad
+ c_k=B_{zz}+C_{zz}-2H_{zk}(B_{kk}+C_{kk}).
+\]
+Lemma~\ref{lem:block} gives invertible $H_{II}$. Thus each parenthesis vanishes. Each diagonal stop mass is at least $1-p$, each is at most one, and $H_{zk}\le p$, so $c_k\ge 2(1-p)-4p$. Equality at zero requires $p=1/3$ and both $B_{kk}=C_{kk}=1$, hence $\delta_k=0$. At a positive coefficient $v_z\delta_k\le0$ since $m_k\ge0$. Multiplying the definition of $v_z$ by $v_z$ shows $v_z^2\le0$. Every $\delta_k$ now vanishes and the row sums recover the last column.
+
+For a common missing caller $i$, write $O=B^{-1}C$. Only the column-space equality from first-entry contrasts is needed here; orthogonality would require the missing repeat data. As in Theorem~\ref{act:B}, each covered pair $(k,h)$ admits a set $J$ containing $h$ and excluding $k$ with $OE_J=E_J$. Thus $O_{kh}=0$. Every row other than $i$ has zero off-diagonal entries and sums to one, so it equals the corresponding row of the identity. Thus $C=B-bw^\mathsf{T}$ with $b=B_{\cdot i}$ and $\sum_k w_k=0$. Put $u=Bw$. Equality of every distinct-root covariance gives $b_lu_j+b_ju_l=\|w\|^2 b_jb_l$ for $j\ne l$. On the positive support, the ratios $u_j/b_j$ sum in each distinct pair to $\|w\|^2$. With three or more entries all ratios therefore equal $\|w\|^2/2$. Off the support, pairing with $i$ gives $u_j=0$, so $Bw=(\|w\|^2/2)Be_i$; invertibility and $\sum_k w_k=0$ force $w=0$. For every zero entry of $b$, its pair equation with $i$ gives the corresponding entry of $u$ zero. Such a row $j$ cannot call any label $k$ reaching $i$, since $b_j\ge Q_{jk}b_k$. Applying $B^{-1}=D^{-1}(I-Q)$ to $u$ therefore shows that $w$ vanishes outside the support of $b$. If only $i$ reaches itself, the zero sum forces $w=0$. With precisely one additional label $j$ we have $w=\omega(e_i-e_j)$. For $\omega>0$, substitute $u_i=\omega(B_{ii}-B_{ij})$ and $u_j=\omega(B_{ji}-B_{jj})$ into the surviving pair equation and cancel $\omega B_{ii}>0$:
+\[
+ B_{jj}=2(1-\omega)B_{ji}-(B_{ji}/B_{ii})B_{ij}<2B_{ji}\le2p .
+\]
+But $B_{jj}\ge1-p\ge2p$, including at equality. For $\omega<0$, interchange $B,C$: the new column is $(1-\omega)b$, with positive factor, and the new coefficient is $-\omega/(1-\omega)>0$. The single-edge one-root witness supplies necessity. Theorem~\ref{act:A} now follows by taking singleton substitutions in Theorems~\ref{act:B}--\ref{act:E}.
+\end{proof}
+
+\paragraph{Why the covered pair matters (written calculation).} For the design $\{\{0,1\},\{1,2\}\}$, let $0$ and $2$ call $1$ at rate $p$, with $1$ calling each at rate $x$, $0\le2x\le p$. Write $\sigma=B_{10}+B_{12}\in[0,p/(1+p)]$. Then $x=\sigma/[2(1-p+p\sigma)]$, $B_{1\cdot}=(\sigma/2,1-\sigma,\sigma/2)$ and $B_{i\cdot}=(1-p)e_i^\mathsf{T}+p B_{1\cdot}$ for $i=0,2$. Each covariance touching $1$ equals $(1-p)\sigma/2+p[(1-\sigma)^2+\sigma^2/2]$. Both coincide for distinct parameters $\sigma,\sigma'$ whose sum is $(5p-1)/(3p)$ precisely when $1/5<p<2-\sqrt3$. At the upper endpoint the two roots coincide. The remaining covariance differs by $p(1-p)(\sigma-\sigma')/2$. Dropping it would give a spurious small-budget ambiguity.
+
+\begin{lemma}[One differing row; Lean]\label{lem:onerow}
+At $p\le1/3$, if all rows except possibly $i$ agree, equality of the passive distinct-root cross moments forces the last row to agree.
+\end{lemma}
+\begin{proof}
+For each $k\ne i$, equal rows of $Q,R$ give equal rows of $B^{-1},C^{-1}$ by the inverse-row formula. Right multiplication by $C$ gives identity rows of $B^{-1}C$ at those labels. This is exactly the rank-one starting point $C=B-bw^\mathsf T$ of Theorem~\ref{act:E}; its remaining argument uses only the off-diagonal moments. No coverage assumption on the cut routing enters.
+\end{proof}
+
+\begin{lemma}[Isolation; Lean]\label{lem:isolate}
+At $p\le1/3$, $(2,1)$ identifies the routing if every nonempty set of potentially differing rows can be reduced to one free member by an allowed cut or the empty cut.
+\end{lemma}
+\begin{proof}
+Average the assigned bits independently and fairly. The resulting mixture is exactly the passive law of the cut routing. Apply Lemma~\ref{lem:onerow} to the cut of the actual set of differing rows.
+\end{proof}
+
+\begin{theorem}[Peeling and union-closed designs; Lean]\label{act:F}
+Start with callers $i$ for which every pair $(i,k)$, $k\ne i$, is covered. Mark their rows as known. Choose an allowed cut or the empty cut. If at most one free row is still unknown, mark all free rows as known. Suppose these steps reach every player and some ordered pair is uncovered. The sharp routing budget is $(2,1)$ at $0<p\le1/3$ and $(2,2)$ at $1/3<p<1$.
+
+Every separating design closed under binary unions permits such a sequence of steps. This includes the prefix chains in every size $n\ge2$. With an uncovered pair and common caller, the empty cut alone completes the sequence after the initial marking.
+\end{theorem}
+\begin{proof}
+For two compatible routings with channels $B,C$, let $O=B^{-1}C$. As in Theorem~\ref{act:E}, a covered pair $(i,k)$ forces $O_{ik}=0$. The rows of $O$ sum to one. If all targets are covered from $i$, row $i$ therefore equals the corresponding identity row. Right multiplication by $C^{-1}$ gives equal rows of $B^{-1}$ and $C^{-1}$. Their diagonal entries recover the stop rate and their off-diagonal entries recover each call weight. This justifies the initial marking using one-root observations.
+
+At each subsequent step average the assigned constants independently and fairly. The resulting cut routings have equal distinct-root cross moments. Their forced rows vanish and all but at most one free row agree, so Lemma~\ref{lem:onerow} recovers the last one up to and including $p=1/3$. Twins can never be marked: neither is initially covered against the other, and each cut leaves either both or neither free. Full peeling therefore implies distinct patterns. Theorems~\ref{act:B} and~\ref{act:C} give the lower bounds and the upper bound above one third.
+
+For the union assertion, among the remaining players choose $i$ with inclusion-minimal membership pattern. Each other remaining player $k$ belongs to some cut omitting $i$, since its distinct pattern cannot be contained in the pattern of $i$. The union of these cuts forces every other remaining player and leaves $i$ free. For a single remaining player use the empty cut. Repetition marks every row. Prefix cuts are nested, separate every pair of labels, and cannot force a later label while leaving an earlier one free.
+\end{proof}
+
+\begin{corollary}[Down-closed designs; Lean, with the count $u$ translated below]\label{cor:down}
+Suppose every subset of an available cut is available. In every finite size the exact budgets are those of Theorem~\ref{act:A}, with $u$ the number of labels in no cut.
+\end{corollary}
+\begin{proof}
+Every label occurring in a cut can be forced alone. It has a pattern distinct from every other label, and every ordered pair into it is covered. The $u$ remaining labels are twins. For $u=0$ use complete coverage, and for $u\ge2$ use the twin bounds of Theorem~\ref{act:B}. For $u=1$ precisely the pairs into the never-forced label are missing, so Theorems~\ref{act:C} and~\ref{act:E} give the cutoff.
+\end{proof}
+
+\section{Combining experiments and classifying small designs}
+\begin{proposition}[Union of singleton experiments; written proof]\label{prop:unionlaw}
+At $(2,1)$, adjoining a union $U$ of individually available singleton cuts preserves agreement, even for different, unknown installation laws.
+\end{proposition}
+\begin{proof}
+Let $U$ be such a union. The measured singleton contrasts give the hit columns $H_{\cdot U}$. By Lemma~\ref{lem:block}, $A^U=H_{\cdot U}(H_{UU})^{-1}$. Extend $A^U$ by zero on columns outside $U$. The baseline signed means $Y=BS$ have common observed expectation $\mu$ in the two fits. For a fixed assignment $c$, first entry replaces the continuation at each $h\in U$ by $c_h$, giving $Y+A^U(c-Y)$. Its expectation is $\mu+A^U(c-\mu)$; its centered residual is $(I-A^U)(Y-\mu)$.
+
+Let $v_h$ be the difference of the baseline variances of $Y_h$. The covariance matrices differ only by $\operatorname{diag}(v)$ because pairs of distinct roots are observed. For any cut $J$ with common absorption matrix and distinct free roots $k,l$, the difference of the new covariances is
+\[
+ \big[(I-A^J)\operatorname{diag}(v)(I-A^J)^\mathsf T\big]_{kl}
+ =\sum_{h\in J}A^J_{kh}A^J_{lh}v_h .
+\]
+The left side for $J=\{h\}$ is zero by the observed distinct-pair laws. Thus $H_{kh}H_{lh}v_h=0$. As $0\le A^U_{kh}\le H_{kh}$, each term for $U$ vanishes separately. The means and cross moment determine the four joint bit probabilities; forced roots are deterministic. This proves the data transfer for each assignment.
+\end{proof}
+
+\begin{theorem}[Four labels; Lean]\label{act:union}
+Under independent fair signs the design $\{\{0\},\{1\},\{0,1,2\}\}$ has cutoff $(2,1)$ for $0<p\le1/3$.
+\end{theorem}
+\begin{proof}
+The two available singleton cuts determine the off-diagonal Gram entries of the routing cut at their union; this two-singleton step is formalized in Lean. Its cancellation is the two-term case in the preceding proof. The first-entry columns come from the two singleton contrasts. This supplies the missing prefix $\{0,1\}$ for peeling by Theorem~\ref{act:F}. One root fails since target 3 is never forced.
+\end{proof}
+
+\begin{theorem}[All designs on two through four labels; Lean]\label{act:four}
+For $2\le n\le4$, the exact fair-sign routing budget for every substitution design is
+\[
+\begin{cases}
+(4,3) & \text{if at least three players have the same membership pattern},\\
+(2,2) & \text{if the largest class has size two},\\
+(1,1) & \text{if every ordered pair is covered},\\
+(2,1) & \text{otherwise, for }0<p\le1/3,\\
+(2,2) & \text{otherwise, for }1/3<p<1 .
+\end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Only the $(2,1)$ upper bound needs proof, by Theorems~\ref{act:B} and~\ref{act:C}. Suppose two fits differ on a nonempty set $S$ of rows. An allowed cut cannot leave just one member of $S$ free, by the one-row argument. The same holds for the empty cut, and for the union of any two available singleton cuts by Proposition~\ref{prop:unionlaw}. Thus $S$ cannot have size one. If it had size two, a separating cut would leave just one of its members free.
+
+For each player $k$, choose an inclusion-minimal membership pattern contained in its pattern. Its owner is covered against every other target (every other pattern has a cut absent from this minimal pattern) and hence has a known row by Theorem~\ref{act:F}. At least one row is therefore known. Since $|V|\le4$ and $|S|\ge3$, exactly three rows differ and exactly one player $d$ is outside $S$. Every such minimal pattern must belong to $d$. Thus any cut containing $d$ contains every player.
+
+A cut separating two members of $S$ is proper, omits $d$, and is consequently contained in $S$. It contains one or two members of $S$. Two would leave just one free; thus the cut is a singleton. This holds for each pair in $S$, so at least two of its three singleton cuts must be available: one singleton alone cannot separate the other two members. Their union leaves exactly one member free, the final contradiction.
+\end{proof}
+
+As a separate finite calculation, there are $2^{14}=16{,}384$ four-label families of proper nonempty cuts. The empty cut duplicates the passive experiment, and the full cut gives prescribed bits. Grouping the families first by twins, then by coverage, then by the shared-target, shared-caller and peeling criteria gives respectively 13 with three or more twins, 333 with a largest twin class of two, 9,510 with complete coverage, 4,632 with a common missing target, 768 additional with a common missing caller and 1,116 additional by peeling. The remaining twelve are precisely the relabelings of $\{\{0\},\{1\},\{0,1,2\}\}$. The proof covers all families directly.
+
+\begin{proposition}[Unions relative to a base cut; written proof]\label{prop:relative}
+At $(2,1)$ one may adjoin $K\cup U$ whenever $K$ and every $K\cup\{h\}$ for $h\in U\setminus K$ are available, including cuts already obtained by this rule. The transfer allows arbitrary installation laws. With fair signs this gives cutoff $(2,1)$ up to and including $p=1/3$ for the five-player design $\{\{0\},\{1\},\{0,2\},\{0,3\}\}$.
+\end{proposition}
+\begin{proof}
+Fix any assignment on $K$. Treat the cut routing as the baseline with its signs on $K$ deterministic. The prescribed experiments on $K\cup\{h\}$ are exactly its singleton experiments at the additional labels. Proposition~\ref{prop:unionlaw} gives the union law at every extension of the fixed assignment. Varying the assignment gives all data for $K\cup U$, which can now be used as a base or input.
+
+In the displayed design row 4 is covered into every other target and is known from one-root contrasts. Fixing base $\{0\}$ supplies $\{0,2,3\}$ and leaves row 1 as the sole free unknown. Under fair signs, average the assignments in this virtual cut and apply Lemma~\ref{lem:onerow}. Next the cuts $\{0,2\}$ and $\{0,3\}$ identify rows 3 and 2 in that order. The passive experiment then identifies row 0. A single root fails because label 4 is never forced.
+\end{proof}
+
+\section{Small copying probabilities and odd-length experiments}
+\paragraph{Identification near zero (written proof).}
+With distinct membership patterns and incomplete coverage, at fixed $n$ there is a positive $p_0(n)$ below which $(2,1)$ always suffices. For each unordered pair choose a separating cut and orient the pair $(k,l)$ with $k$ free and $l$ forced. At the zero routing the differentials of $A^J_{kl}$ and $G_{kl}$ are $dQ_{kl}$ and $dQ_{kl}+dQ_{lk}$, respectively, by differentiating the resolvent. These observables are analytic on an open neighborhood of zero in the space of off-diagonal entries. Their square Jacobian has one invertible two-by-two block per unordered pair. The inverse function theorem gives injectivity throughout a neighborhood containing the entire class at sufficiently small budget. There are finitely many designs at fixed size, so their radii have a positive minimum.
+
+
+\begin{proposition}[Odd lengths with distinct roots; written proof]\label{prop:odd}
+Under fair independent installations, $(2s+1,1)$ and $(2s,1)$ give the same agreement relation for every substitution design and every $s\ge1$.
+\end{proposition}
+\begin{proof}
+Fix a cut and assignment. Its vector of conditional signed means is an observed offset $\mu$ plus a linear image of the free signs. Simultaneously flipping those signs negates the centered vector. Every odd product of its coordinates has zero expectation. Conditional independence makes this equal to the centered product moment of the corresponding fresh root answers. Expanding $\E\prod_{\ell=1}^{2s+1}(X_\ell-\mu_\ell)=0$ therefore recovers the raw product of degree $2s+1$ from the lower moments on sublists. Finally the cell probability for a signed string $x$ of length $m$ is $2^{-m}\E\prod_\ell(1+x_\ell X_\ell)$, so every longer cell of the indicated odd length is determined.
+\end{proof}
+
+The classification through four labels leaves the complete five-player classification undetermined here.
+
+\section{Relation to experimental design}
+In a separating system each pair of labels has distinct membership patterns \cite{katona}. Complete separation requires a cut in each direction \cite{dickson,spencer,hehdesign}. Eberhardt studies the number of interventions needed to distinguish graphs within an observational equivalence class \cite{eberhardt}. Shanmugam and coauthors use separating systems for size-bounded interventions on causal graphs \cite{shanmugam}. Mokhtarian and coauthors bound the number and size of interventions for learning the graph of a simple structural causal model with or without cycles \cite{mokhtarian}. Here the resources are a specified family of cuts and two within-episode caps on terminal binary observations.
+
+Eberhardt, Hoyer and Scheines combine experiments on cyclic linear systems \cite{ehs}. HEH's pair condition already identifies structural coefficients, and their Lemma~9 and Appendix~J recover effects and covariances for union experiments from full input covariance matrices \cite{heh}. In our experiment the repeat cap hides the input diagonals. Proposition~\ref{prop:unionlaw} recovers exactly the cross moments needed under the union despite those missing variances. Peters and B\"uhlmann give an observational analogue of the variance restriction: equal error variances identify a linear Gaussian acyclic graph \cite{peters}. In the copy network, known source covariance ties the disturbance variances to the stopping rates; the data consist of binary returns under cuts. Hütter and Rigollet study intervention estimation with homoscedastic Gaussian disturbances \cite{hr}; the loss of sensitivity here at one third arises with binary returns and distinct-root data.
+
+The difference also has an experiment-count interpretation (written). With $m$ substitution sets the membership patterns form an antichain exactly under the pair condition. Complete separation is thus possible if and only if $\binom{m}{\lfloor m/2\rfloor}\ge n$ \cite{spencer,hehdesign}. At $(2,2)$ each of the $2^m$ patterns can be used twice, so the capacity is exactly $2^{m+1}$ labels by Theorem~\ref{act:B}. These counts concern sets; each permits several assignments and choices of roots.
+
+\paragraph{Formal scope.} Version \texttt{v1.1.0} of the policy-identification library uses Lean 4.36.0. Its 189 audited declarations use only propositional extensionality, classical choice and quotient soundness. The routing statements marked Lean include union-closed peeling, the down-closed classification and the theorem through four labels. The general union transfer, its relative version, the odd-length reduction, the statistical and local-injectivity calculations have written proofs. The finite counts are an exact enumeration separate from the proof. The script \texttt{scripts/check\_substitutions.py} checks the three-label chain and the four-label example on weight meshes of $1/6$ and $1/3$, respectively. Its \texttt{--full} option uses $1/24$ and $1/6$. These grids provide coarse checks of proved cases. Appendix~\ref{app:audit} maps the substitution design results to declarations. The companion paper gives the decision results and the passive audit index \cite{compA}. Source: \url{https://github.com/abenenson/policy-identification}.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt minus 1pt}
+\raggedright
+\bibitem{library} A.~Benenson.
+\emph{program-equilibrium}. Lean library (2026), \href{https://github.com/abenenson/program-equilibrium/tree/v1.0.0}{\texttt{v1.0.0}}.
+\url{https://github.com/abenenson/program-equilibrium}.
+
+\bibitem{compA} A.~Benenson. \href{https://github.com/abenenson/policy-identification/blob/main/paper/policy-identification.pdf}{When simulation runs identify whether a policy change pays in a copy network}. Companion paper (2026).
+
+\bibitem{dickson} T.~J.~Dickson. \href{https://doi.org/10.1016/S0021-9800(69)80011-6}{On a problem concerning separating systems of a finite set}. \emph{Journal of Combinatorial Theory} 7 (1969), 191--196.
+
+\bibitem{eberhardt} F.~Eberhardt. \href{https://proceedings.mlr.press/r6/eberhardt08a.html}{Almost optimal intervention sets for causal discovery}. \emph{UAI}, PMLR R6 (2008), 161--168.
+
+\bibitem{ehs} F.~Eberhardt, P.~O. Hoyer and R.~Scheines. \href{https://proceedings.mlr.press/v9/eberhardt10a.html}{Combining experiments to discover linear cyclic models with latent variables}. In \emph{AISTATS}, PMLR 9 (2010), 185--192.
+
+\bibitem{hr} J.-C.~Hütter and P.~Rigollet. \href{https://proceedings.mlr.press/v124/huetter20a.html}{Estimation rates for sparse linear cyclic causal models}. In \emph{UAI}, PMLR 124 (2020), 1169--1178.
+
+\bibitem{heh} A.~Hyttinen, F.~Eberhardt and P.~O. Hoyer.
+\href{https://jmlr.org/papers/v13/hyttinen12a.html}{Learning linear cyclic causal models with latent variables}.
+\emph{Journal of Machine Learning Research} 13 (2012), 3387--3439.
+
+\bibitem{hehdesign} A.~Hyttinen, F.~Eberhardt and P.~O. Hoyer. \href{https://jmlr.org/papers/v14/hyttinen13a.html}{Experiment selection for causal discovery}. \emph{Journal of Machine Learning Research} 14 (2013), 3041--3071.
+
+\bibitem{katona} G.~Katona. \href{https://doi.org/10.1016/S0021-9800(66)80024-8}{On separating systems of a finite set}. \emph{Journal of Combinatorial Theory} 1 (1966), 174--194.
+
+\bibitem{mokhtarian} E.~Mokhtarian, S.~Salehkaleybar, A.~Ghassami and N.~Kiyavash. \href{https://www.jmlr.org/papers/v24/22-1425.html}{A unified experiment design approach for cyclic and acyclic causal models}. \emph{Journal of Machine Learning Research} 24(354) (2023), 1--31.
+
+\bibitem{peters} J.~Peters and P.~B\"uhlmann. \href{https://doi.org/10.1093/biomet/ast043}{Identifiability of Gaussian structural equation models with equal error variances}. \emph{Biometrika} 101 (2014), 219--228.
+
+\bibitem{shanmugam} K.~Shanmugam, M.~Kocaoglu, A.~G. Dimakis and S.~Vishwanath. \href{https://proceedings.neurips.cc/paper_files/paper/2015/hash/b865367fc4c0845c0682bd466e6ebf4c-Abstract.html}{Learning causal graphs with small interventions}. \emph{Advances in Neural Information Processing Systems} 28 (2015).
+
+\bibitem{spencer} J.~Spencer. \href{https://doi.org/10.1016/S0021-9800(70)80038-2}{Minimal completely separating systems}. \emph{Journal of Combinatorial Theory} 8 (1970), 446--447.
+\end{thebibliography}
+\appendix
+\section{Audit index}\label{app:audit}
+The table maps this paper’s formal results to entries in the shared audit in \texttt{Verify.lean}. Names are relative to \texttt{PolicyIdentification}.
+{\small\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}@{\hspace{.02\linewidth}}>{\raggedright\arraybackslash}p{.71\linewidth}@{}}
+\toprule Paper result or proof step & Audited Lean declarations\\ \midrule
+\endfirsthead
+\toprule Paper result or proof step & Audited Lean declarations (continued)\\ \midrule
+\endhead
+Theorem~\ref{act:A} & \texttt{Execution.\allowbreak{}singleton\_\allowbreak{}design\_\allowbreak{}iff}, \texttt{Execution.\allowbreak{}singleton\_\allowbreak{}abstract\_\allowbreak{}iff}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}ladder}, \texttt{Execution.\allowbreak{}every\_\allowbreak{}target}, \texttt{Execution.\allowbreak{}all\_\allowbreak{}but\_\allowbreak{}one\_\allowbreak{}target}, \texttt{Execution.\allowbreak{}one\_\allowbreak{}target\_\allowbreak{}of\_\allowbreak{}three}, \texttt{Execution.\allowbreak{}one\_\allowbreak{}target\_\allowbreak{}of\_\allowbreak{}many}, \texttt{Execution.\allowbreak{}activeRunAgree\_\allowbreak{}iff}, \texttt{Execution.\allowbreak{}substitute\_\allowbreak{}singleton}, \texttt{Active.\allowbreak{}ladder}, \texttt{Active.\allowbreak{}ladder\_\allowbreak{}zero}, \texttt{Active.\allowbreak{}ladder\_\allowbreak{}one}, \texttt{Active.\allowbreak{}ladder\_\allowbreak{}two}, \texttt{Active.\allowbreak{}ladder\_\allowbreak{}three}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}all}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}one}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}two}, \texttt{Active.\allowbreak{}channel\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}gram\_\allowbreak{}of\_\allowbreak{}hit}\\[2pt]
+Theorem~\ref{act:B} & \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}design\_\allowbreak{}ladder}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}pair\_\allowbreak{}condition}, \texttt{Execution.\allowbreak{}designRunAgree\_\allowbreak{}iff}, \texttt{Execution.\allowbreak{}substitute\_\allowbreak{}profile}, \texttt{Active.\allowbreak{}design\_\allowbreak{}ladder}, \texttt{Active.\allowbreak{}design\_\allowbreak{}two}, \texttt{Active.\allowbreak{}design\_\allowbreak{}three}, \texttt{Active.\allowbreak{}pair\_\allowbreak{}condition\_\allowbreak{}iff}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}design}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}covered}, \texttt{Active.\allowbreak{}channel\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}twins}, \texttt{Execution.\allowbreak{}two\_\allowbreak{}repeat\_\allowbreak{}iff}\\[2pt]
+Theorem~\ref{act:C} & \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}design\_\allowbreak{}ladder\_\allowbreak{}above\_\allowbreak{}third}, \texttt{Active.\allowbreak{}design\_\allowbreak{}ladder\_\allowbreak{}above\_\allowbreak{}third}, \texttt{Active.\allowbreak{}exists\_\allowbreak{}third\_\allowbreak{}design\_\allowbreak{}witness}, \texttt{Active.\allowbreak{}exists\_\allowbreak{}third\_\allowbreak{}witness}\\[2pt]
+Theorem~\ref{act:D} & \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}pair\_\allowbreak{}condition\_\allowbreak{}any\_\allowbreak{}law}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}law\_\allowbreak{}free\_\allowbreak{}iff}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}common\_\allowbreak{}sign}, \texttt{Active.\allowbreak{}law\_\allowbreak{}free\_\allowbreak{}iff}, \texttt{Active.\allowbreak{}exists\_\allowbreak{}common\_\allowbreak{}sign\_\allowbreak{}witness}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}covered\_\allowbreak{}any\_\allowbreak{}law}\\[2pt]
+Theorem~\ref{act:E} & \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}design\_\allowbreak{}one\_\allowbreak{}target}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}design\_\allowbreak{}one\_\allowbreak{}source}, \texttt{Active.\allowbreak{}design\_\allowbreak{}one\_\allowbreak{}target\_\allowbreak{}iff}, \texttt{Active.\allowbreak{}design\_\allowbreak{}one\_\allowbreak{}source\_\allowbreak{}iff}, \texttt{Active.\allowbreak{}channel\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}source}, \texttt{Active.\allowbreak{}channel\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}cross\_\allowbreak{}of\_\allowbreak{}hit}\\[2pt]
+Lemmas~\ref{lem:onerow} and~\ref{lem:isolate} & \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}row}, \texttt{Active.\allowbreak{}DesignAgree.\allowbreak{}cut\_\allowbreak{}passive}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}isolating\_\allowbreak{}design}\\[2pt]
+Theorem~\ref{act:F} & \texttt{Active.\allowbreak{}DesignAgree.\allowbreak{}row\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}minimal}, \texttt{Active.\allowbreak{}DesignAgree.\allowbreak{}cut\_\allowbreak{}gram}, \texttt{Active.\allowbreak{}cut\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}rows}, \texttt{Active.\allowbreak{}Peel.\allowbreak{}row\_\allowbreak{}eq}, \texttt{Active.\allowbreak{}Peel.\allowbreak{}notMem\_\allowbreak{}of\_\allowbreak{}twin}, \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}peel}, \texttt{Active.\allowbreak{}design\_\allowbreak{}peel\_\allowbreak{}iff}, \texttt{Active.\allowbreak{}peel\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}source}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}design\_\allowbreak{}peel}, \texttt{Active.\allowbreak{}exists\_\allowbreak{}minimal\_\allowbreak{}below}, \texttt{Active.\allowbreak{}peel\_\allowbreak{}of\_\allowbreak{}isolating}, \texttt{Active.\allowbreak{}peel\_\allowbreak{}of\_\allowbreak{}union\_\allowbreak{}closed}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}prefix\_\allowbreak{}chain}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}three\_\allowbreak{}chain}\\[2pt]
+Corollary~\ref{cor:down} & \texttt{Execution.\allowbreak{}down\_\allowbreak{}closed\_\allowbreak{}classification}\\[2pt]
+Theorem~\ref{act:union} & \texttt{Active.\allowbreak{}pair\_\allowbreak{}cut\_\allowbreak{}cross}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}four\_\allowbreak{}design}\\[2pt]
+Theorem~\ref{act:four} & \texttt{Active.\allowbreak{}weight\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}at\_\allowbreak{}most\_\allowbreak{}four}, \texttt{Execution.\allowbreak{}classification\_\allowbreak{}up\_\allowbreak{}to\_\allowbreak{}four}, \texttt{Execution.\allowbreak{}four\_\allowbreak{}player\_\allowbreak{}classification}, \texttt{Execution.\allowbreak{}three\_\allowbreak{}player\_\allowbreak{}classification}, \texttt{Execution.\allowbreak{}interpreter\_\allowbreak{}three\_\allowbreak{}design}\\[2pt]
+\bottomrule
+\end{longtable}}
+\end{document}

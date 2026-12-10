@@ -1,4 +1,4 @@
-# When passive simulation runs identify whether a policy change pays
+# When simulation runs identify whether a policy change pays in a copy network
 
 [![Lean CI](https://github.com/abenenson/policy-identification/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/abenenson/policy-identification/actions/workflows/lean.yml) [![Release](https://img.shields.io/github/v/release/abenenson/policy-identification)](https://github.com/abenenson/policy-identification/releases/latest)
 
@@ -6,9 +6,9 @@
 
 In simulation-based program equilibrium, a player's program can run another program before returning its own answer. Picture a network of such programs. When invoked, each either returns its own hidden sign, +1 or −1, or calls a neighbor and passes that neighbor's answer back. An observer can start runs at chosen players and sees only the final answers. The calls inside, the hidden signs and the random coins stay invisible. The signs are fixed for an episode, while every run draws fresh coins. The observer wants to know whether installing constant +1 at one player increases the chance of a +1 answer at another by more than the price paid, compared with installing constant −1 for free. Which experiments are enough?
 
-> **Theorem (passive identification).** Let n ≥ 3 labelled players route with nonnegative weights, no self-calls and row sums at most 0 < p < 1, and let the hidden signs be independent and fair. The exact answer laws of all experiments with at most t runs per episode, and at most r of them at any one player, identify the routing if and only if t ≥ 4 and r ≥ 3. Two players need (2, 2). For n ≥ 3, if t < 4 or r < 3, then for every distinct command–outcome pair and every 0 < c < p, two networks give identical permitted answer laws yet strictly prefer opposite commands under both rules: the causal value and the value conditioned on the command player's baseline proposal. This persists across unlimited independently reset episodes, for every capped adaptive schedule, including randomized ones with an independent private seed whose seed-to-transcript-law map is almost everywhere measurable.
+> **Theorem (passive identification).** Let n ≥ 3 labeled players route with nonnegative weights, no self-calls and row sums at most 0 < p < 1, and let the hidden signs be independent and fair. The exact answer laws of all experiments with at most t runs per episode, and at most r of them at any one player, identify the routing if and only if t ≥ 4 and r ≥ 3. Two players need (2, 2). For n ≥ 3, if t < 4 or r < 3, then for every distinct command–outcome pair and every 0 < c < p, two networks give identical permitted answer laws yet strictly prefer opposite commands under both rules: the causal value and the value conditioned on the command player's baseline proposal. This persists across unlimited independently reset episodes, for every capped adaptive schedule, including randomized ones with an independent private seed whose seed-to-transcript-law map is almost everywhere measurable.
 
-[Lean: interpreter identification](PolicyIdentification/Runs.lean#L87) · [Decision reversals](PolicyIdentification/Command.lean#L220) · [Unlimited episodes](PolicyIdentification/Episodes.lean#L198)
+[Decision paper](paper/policy-identification.pdf) · [Substitution design paper](paper/substitution-designs.pdf) · [Lean: interpreter identification](PolicyIdentification/Runs.lean#L87) · [Decision reversals](PolicyIdentification/Command.lean#L220) · [Unlimited episodes](PolicyIdentification/Episodes.lean#L198)
 
 ![Two directed triangles on players 0, 1 and 2: the forward cycle 0 → 1 → 2 → 0 and the reverse cycle 0 → 2 → 1 → 0](paper/triangles.png)
 
@@ -17,22 +17,65 @@ In simulation-based program equilibrium, a player's program can run another prog
 - **How four runs work.** Pairs and repeated-label quartets suffice, using O(n³) designs. At installation S, the conditional mean answers satisfy Y = QY + DS, where D is the diagonal matrix of stopping probabilities. Across installations, the coordinates of S are independent fair signs. Capping repeats at three hides every pure fourth moment. The paper recovers those entries by inverse-covariance contraction.
 - **Biased signs.** With independent signs of common known mean m, 0 < |m| < 1, the sharp cutoff for n ≥ 3 drops to (3, 2), both for the routing and for each decision at every interior price.
 - **Unknown, correlated installations.** When the law of the hidden signs is unknown, a candidate routing fits the (4, 3) data exactly when its possible stopping vectors include every stopping vector occupied with positive probability in the generating network. Full support, or positive mass on the n installations with one negative sign, then identifies it.
-- **Adaptive programs.** If programs may adapt their calls, the decision can be hidden from every probe design. Lean verifies a terminating three-player example with expected direct-call bound 1/2, and a written construction covers every positive bound.
-- **Grounded in executions.** The stack interpreter of [program-equilibrium](https://github.com/abenenson/program-equilibrium) gives the answer law for each fixed root list. Adaptive schedules use those laws with fresh independent installations.
+- **Adaptive programs.** If programs may adapt their calls, the decision can be hidden from every passive probe design. Lean verifies a terminating three-player example with expected direct-call bound 1/2, and a written construction covers every positive bound.
+- **Grounded in executions.** The stack interpreter of [program-equilibrium](https://github.com/abenenson/program-equilibrium) gives each root’s return law. The list experiment runs the roots independently conditional on their shared installation. Adaptive schedules use those laws with fresh independent installations.
 
-## Paper
+## What if the observer can force programs to return constants?
 
-**When passive simulation runs identify whether a policy change pays.** Adam Benenson, 2026. [PDF](paper/policy-identification.pdf) · [LaTeX source](paper/policy-identification.tex)
+In each episode the observer can leave the network alone or replace one allowed set of players by constants of its choice. Every call to a replaced player returns its assigned bit. The other installed signs stay fixed throughout the list. Assume n ≥ 2 labeled players, loopless nonnegative routing and row sums at most 0 < p < 1.
 
-The paper gives the proofs, finite-sample decision intervals and a comparison with prior identification results in §9. Each theorem's heading in the paper says whether Lean verifies it or the proof is written. To cite this work, use GitHub's *Cite this repository* button or the entry below.
+**Pricing a specified change.** If the command player can be replaced alone, one run at the outcome under each assignment measures the two causal values, under any installation law. With four or more players and only that replacement available, the causal decision takes (1, 1) while learning the fair-sign routing takes (4, 3). More generally, if each other caller can be left free in some experiment that forces the command player, one run per experiment decides the causal choice. A written converse shows that if any such caller is missing, a law giving all players one shared fair sign can hide opposite strict causal choices at every budget, for each price 0 < c < p. [Causal values](PolicyIdentification/Active/Decision.lean) · [Written converse in the decision paper](paper/policy-identification.pdf)
+
+If every ordered pair has this coverage and the installation laws are unknown, one root identifies the whole routing. The proposal-conditioned choice still needs two distinct roots in the same episode. At every price 0 < c < p, this (2, 1) cutoff is sharp for every distinct command and outcome with positive mass for each proposal. Even when every program stops immediately, two full-support populations can agree on every one-root experiment and strictly prefer opposite commands. [Sharp decision theorem and witness](PolicyIdentification/Active/Proposal.lean)
+
+With independent fair signs, the decision paper gives two exact one-root criteria at each distinct command and outcome and each price 0 < c < p. The causal choice needs coverage from every other caller into the command. The proposal-conditioned choice needs coverage of every ordered pair in the network. The necessity arguments are written proofs.
+
+If only the command player can be replaced, the proposal-conditioned cutoff under unknown laws is (2, 2) at each interior price. A written proof gives two full-support populations and routings whose distinct-root laws agree under every permitted assignment, while a repeated root supplies the missing information. The same cutoff holds whenever the command target is covered from every other caller and the outcome cannot be forced while leaving the command player free. [Written proof](paper/policy-identification.pdf)
+
+**Learning the entire routing.** For independent fair signs the table gives the sharp routing budgets when the only allowed nonempty substitutions are singletons. Each entry is (total runs, runs allowed at any one label).
+
+| Players unavailable for individual replacement | 0 < p ≤ 1/3 | 1/3 < p < 1 |
+|---|---:|---:|
+| None | (1, 1) | (1, 1) |
+| One | (2, 1) | (2, 2) |
+| Two | (2, 2) | (2, 2) |
+| Three or more | (4, 3) | (4, 3) |
+
+For simultaneous replacements, one run suffices exactly when every ordered pair of distinct labels can be tested by forcing the target while leaving the caller free. Two runs with a repeat suffice exactly when no three players belong to precisely the same allowed sets. Above one third, every design has cutoff (1, 1), (2, 2) or (4, 3). [Single-player ladder](PolicyIdentification/Active/Interpreter.lean) · [Two-run criterion](PolicyIdentification/Active/Decision.lean) · [Sharp one-third boundary](PolicyIdentification/Active/AboveThird.lean)
+
+At p ≤ 1/3, mark each caller whose row is known from one-root experiments because it can be left free while forcing each other target. If a cut leaves just one unknown row free, its distinct-root covariances identify that row. Repeating this step is called peeling. It works for separating designs closed under unions in every finite size, including prefix chains. Two distinct roots also suffice when all missing pairs share a target. For designs closed under taking subsets, the singleton table is exact in every size, counting the players that never occur in a cut. [Peeling theorem](PolicyIdentification/Active/Peeling.lean) · [Union-closed designs](PolicyIdentification/Active/Separating.lean) · [Common target](PolicyIdentification/Active/OneTarget.lean) · [Down-closed classification](PolicyIdentification/Active/DownClosed.lean)
+
+**Every substitution design on two, three or four players is classified.** With independent fair signs, a class of three or more players with identical membership patterns (they belong to the same allowed sets) gives cutoff (4, 3), a largest class of two gives (2, 2), and complete pair coverage gives (1, 1). With distinct patterns and incomplete coverage, the cutoff is (2, 1) at or below one third and (2, 2) above it. On four labels the cuts {0}, {1}, {0, 1, 2} illustrate the last step. Although ordinary peeling stalls, the two singleton experiments supply the cross moments for {0, 1}. The full classification includes every relabeling and optional empty or full cuts. [Classification](PolicyIdentification/Active/FourPlayers.lean) · [Joint-cut identity](PolicyIdentification/Active/PairCut.lean) · [Exact design count](scripts/check_designs.py)
+
+The design paper settles one five-label design by a written union argument. For the cuts {0}, {1}, {0, 2}, {0, 3}, the cutoff is (2, 1) for 0 < p ≤ 1/3. Fixing the assignment at {0} supplies the missing cut {0, 2, 3}. The complete five-player classification remains open. For fair signs and distinct roots, symmetry recovers each odd-length law of length at least three from its shorter sublists. [Five-label example and odd-length proof](paper/substitution-designs.pdf)
+
+The one-run pair condition also works under arbitrary, even different, unknown installation laws. If a pair is uncovered, the law giving every player the same fair sign can conceal a nonzero edge at every budget. This is a worst case over laws. Unknown full-support laws, including correlated ones, already identify the routing from passive (4, 3) data. [Law-free dichotomy](PolicyIdentification/Active/LawFreeInterpreter.lean) · [Full-support recovery](PolicyIdentification/HiddenLaw.lean)
+
+## Papers
+
+**When simulation runs identify whether a policy change pays in a copy network.** Adam Benenson, 2026. [PDF](paper/policy-identification.pdf) · [LaTeX source](paper/policy-identification.tex)
+
+The decision paper covers passive identification, the price of a specified change, and deciding with substitutions. It gives finite-sample bounds for both passive and singleton-substitution experiments.
+
+**Substitution designs for identifying a copy network.** Adam Benenson, 2026. [PDF](paper/substitution-designs.pdf) · [LaTeX source](paper/substitution-designs.tex)
+
+The design paper covers ordered-pair coverage, the one-third boundary, peeling and the classification through four labels. Both papers distinguish Lean theorems from written proofs and index the declarations in the same library. To cite the library, use GitHub’s *Cite this repository* button. The papers can also be cited individually.
 
 ```bibtex
 @misc{benenson2026policyidentification,
   author       = {Adam Benenson},
-  title        = {When passive simulation runs identify whether a policy change pays},
+  title        = {When simulation runs identify whether a policy change pays in a copy network},
   year         = {2026},
   howpublished = {\url{https://github.com/abenenson/policy-identification}},
-  note         = {Paper and Lean formalization, version 1.0.0}
+  note         = {Paper and Lean formalization, version 1.1.0}
+}
+
+@misc{benenson2026substitutiondesigns,
+  author       = {Adam Benenson},
+  title        = {Substitution designs for identifying a copy network},
+  year         = {2026},
+  howpublished = {\url{https://github.com/abenenson/policy-identification/blob/main/paper/substitution-designs.pdf}},
+  note         = {Companion paper, version 1.1.0}
 }
 ```
 
@@ -45,20 +88,20 @@ lake exe cache get
 bash scripts/check.sh
 ```
 
-The first command fetches the Mathlib build for the pinned Lean 4.36.0 toolchain. The check script builds the library with warnings as errors, audits the declarations listed in [Verify.lean](Verify.lean) and runs the exact-arithmetic examples. The numerical checks compare all triangle observations in the two-per-label pool, reconstruct the causal and evidential thresholds, and complete the fourth diagonals on asymmetric four-player routings and the empty graph. [Check script](scripts/check.sh) · [Exact examples](scripts/check_pilot.py)
+The first command fetches the Mathlib build for the pinned Lean 4.36.0 toolchain. The check script builds the library with warnings as errors, audits the declarations listed in [Verify.lean](Verify.lean) and runs the exact-arithmetic examples. The numerical checks compare all triangle observations in the two-per-label pool, reconstruct the causal and evidential thresholds, and complete the fourth diagonals on asymmetric four-player routings and the empty graph. For the larger substitution grids reported in the paper, run `python3 scripts/check_substitutions.py --full`. [Substitution checks](scripts/check_substitutions.py) · [Check script](scripts/check.sh) · [Exact examples](scripts/check_pilot.py)
 
-To use the library from another Lean project, add this dependency to its `lakefile.toml`.
+To use version 1.1.0 from another Lean project, add this dependency to its `lakefile.toml`.
 
 ```toml
 [[require]]
 name = "policy-identification"
 git = "https://github.com/abenenson/policy-identification"
-rev = "v1.0.0"
+rev = "v1.1.0"
 ```
 
 ## The experiment
 
-Fix $n\ge2$ labelled players and $0<p<1$. Let $Q$ be a nonnegative $n\times n$ matrix with zero diagonal and every row sum at most $p$. At the start of an episode install a private sign $S_i$ at each player, independently and uniformly from $\{-1,+1\}$. A fresh invocation of $i$ calls $j$ with probability $Q_{ij}$ and copies the reply. With the remaining probability it returns $S_i$. The signs persist throughout the episode. The probability of making at least $k$ successive calls is at most $p^k$, so each root returns almost surely.
+Fix $n\ge2$ labeled players and $0<p<1$. Let $Q$ be a nonnegative $n\times n$ matrix with zero diagonal and every row sum at most $p$. At the start of an episode install a private sign $S_i$ at each player, independently and uniformly from $\{-1,+1\}$. A fresh invocation of $i$ calls $j$ with probability $Q_{ij}$ and copies the reply. With the remaining probability it returns $S_i$. The signs persist throughout the episode. The probability of making at least $k$ successive calls is at most $p^k$, so each root returns almost surely.
 
 The observer sees the answers at its chosen roots. Subcalls, durations, the installed fallback vector and the programs’ random seeds are hidden. By definition of the experiment, each list position is an independent root execution of the installed profile conditional on the one shared sign installation per episode. Write $Q\sim_{t,r}R$ for agreement on the probability of **every answer sequence of every permitted list**.
 
@@ -75,7 +118,7 @@ The observer may pool laws of different lists across installations. To measure a
 
 ## Why four runs suffice
 
-Let $D_{ii}=1-\sum_jQ_{ij}$ with off-diagonal entries zero. At a fixed installation, compile each row to a program that samples one neighbour or stops. The fresh-subcall return law holds under any suspended stack. Its first-step equation gives $B=D+QB$, where $B_{ih}$ is the probability that a root at $i$ stops at $h$. This endpoint law can be read from the interpreter by installing true only at $h$. Row contraction and the positive diagonal of $D$ imply that $B=(I-Q)^{-1}D$ is invertible.
+Let $D_{ii}=1-\sum_jQ_{ij}$ with off-diagonal entries zero. At a fixed installation, compile each row to a program that samples one neighbor or stops. The fresh-subcall return law holds under any suspended stack. Its first-step equation gives $B=D+QB$, where $B_{ih}$ is the probability that a root at $i$ stops at $h$. This endpoint law can be read from the interpreter by installing true only at $h$. Row contraction and the positive diagonal of $D$ imply that $B=(I-Q)^{-1}D$ is invertible.
 
 The conditional mean vector of signed answers is $Y=BS$. A product of fresh answers has expectation equal to the corresponding mixed moment of $Y$, even for repeated labels. The interpreter proof evaluates the product event at a common finite horizon, takes the supremum, and averages over the shared signs.
 
@@ -134,9 +177,9 @@ For three or more players, fix any two distinct labels and any real price $0<c<p
 
 **At zero price the rules need different data.** For any two distinct labels, the sharp causal cutoff is $(2,2)$. The pair covariance determines each root’s reachable set. The sharp evidential cutoff is $(2,1)$ because the intervention strictly pays exactly when the two labels have positive cross moment. [Zero-cost decisions](PolicyIdentification/Reachability.lean)
 
-Lean gives the maximum off-diagonal evidential benefit in any size, $2p/(1+p)$, attained by two players copying each other at rate $p$. On exactly three players, the paper gives a written classification of expensive choices. For prices from $p(1+2p)/(1+p+p^2)$ up to the maximum (excluded), the sharp cutoff falls to $(4,2)$. For four or more players in this range, Proposition 9 gives a written proof that $(4,2)$ is necessary. The Lean identification theorem gives sufficiency of $(4,3)$. [Price ceiling](PolicyIdentification/Price.lean) · [Paper](paper/policy-identification.pdf)
+Lean gives the maximum off-diagonal evidential benefit in any size, $2p/(1+p)$, attained by two players copying each other at rate $p$. On exactly three players, the paper gives a written classification of expensive choices. For prices from $p(1+2p)/(1+p+p^2)$ up to the maximum (excluded), the sharp cutoff falls to $(4,2)$. For four or more players in this range, the decision paper gives a written proof that $(4,2)$ is necessary. The Lean identification theorem gives sufficiency of $(4,3)$. [Price ceiling](PolicyIdentification/Price.lean) · [Paper](paper/policy-identification.pdf)
 
-**When only the target and outcome can be queried.** If both candidate laws put positive mass on the installation with only the target negative, observing those two labels alone suffices for both command values. Lean proves an upper bound of $2^{n+1}$ runs. The paper proves that even a single causal choice at a specified $0<c<p$ can require $2^{n-2}$ runs for $n\ge3$, with full support on both sides. Under fair independence, the paper’s written bound is $2n$, and its worst-case linear order is necessary when the row budget may vary with $n$. [Two-root theorem](PolicyIdentification/TwoRoots.lean)
+**When only the target and outcome can be queried.** If both candidate laws put positive mass on the installation with only the target negative, observing those two labels alone suffices for both command values. Lean proves an upper bound of $2^{n+1}$ runs. The paper proves that even a single causal choice at a specified $0<c<p$ can require $2^{n-2}$ runs for $n\ge3$, with full support on both sides. Under fair independence, the paper’s written bound is $2n$, and even the specified causal choice requires at least $n-1$ runs in the worst case for each fixed $0<c<p<1$. [Two-root theorem](PolicyIdentification/TwoRoots.lean)
 
 **Why all causal choices determine the routing.** Knowing whether the positive command strictly pays for every ordered pair at every rational cost determines $H$ by density. Put $v_i=B_{ii}$. The first-entry factorization is $`B=H\,\mathrm{diag}(v)`$, so $H$ is invertible and $Hv=\mathbf 1$ by the row sums of $B$. Recovering $v=H^{-1}\mathbf 1$ recovers $B$ and then $Q$. For three or more players, the upper identification theorem and the triangle reversals give the sharp cutoff $(4,3)$ for all strict choices at rational costs under either rule separately.
 
@@ -144,15 +187,15 @@ Lean gives the maximum off-diagonal evidential benefit in any size, $2p/(1+p)$, 
 
 ## Scope
 
-The identification theorems use exact single-episode laws. The independent-reset theorem constructs the infinite law separately. The paper also gives a written finite-sample guarantee. With independent installations per reduced design, an explicit simultaneous uncertainty interval determines each choice whose estimated gain clears its error margin. For a specified distinct pair, fixed size and row budget, interior price $0<c<p$ and independent fair signs, the worst-case episode count scales as the inverse square of the decision margin times $\log(1/\alpha)$ for error probability $0<\alpha\le1/4$. Lean proves that mixing fair installations with an all-positive installation scales every difference in list probabilities by the weight of the fair component. The paper uses this identity in a written proof that no finite episode count suffices uniformly over unknown full-support laws, even at a fixed positive causal margin.
+The identification theorems use exact single-episode laws. The independent-reset theorem constructs the infinite law separately. The paper also gives a written finite-sample guarantee. With independent installations per reduced design, an explicit simultaneous uncertainty interval determines each choice whose estimated gain clears its error margin. For a specified distinct pair, fixed size and row budget, interior price $0<c<p$ and independent fair signs, the worst-case episode count scales as the inverse square of the decision margin times $\log(1/\alpha)$ for error probability $0<\alpha\le1/4$. Lean proves that mixing fair installations with an all-positive installation scales every difference in list probabilities by the weight of the fair component. The paper uses this identity in a written proof that no finite number of passive episodes suffices uniformly over unknown full-support laws, even at a fixed positive causal margin. If the command player can be forced alone, the difference of the two observed success frequencies estimates the causal benefit under any installation law. At margin $\epsilon$, at least $2\epsilon^{-2}\log(4/\alpha)$ independent episodes per assignment suffice for error probability at most $\alpha$ (written proof).
 
 **Hidden self-loops (proved in Lean).** Set each diagonal weight $W_{ii}$ to zero and divide the off-diagonal weights and stop probability in its row by $1-W_{ii}$. This preserves endpoint laws, first-entry probabilities and both command values in the stack interpreter. The normalized routing is identifiable at $(4,3)$, and the decision cutoff extends to networks with hidden self-loops. For a normalized row of sum $\sigma_i$, the compatible raw diagonal entries range from zero to $(p-\sigma_i)/(1-\sigma_i)$. Rows with slack can conceal a self-call even under unlimited probing. A program that sometimes calls only itself gives the same answers as immediate return. [Self-loop theorems](PolicyIdentification/SelfLoops.lean)
 
-**Adaptive programs can conceal the decision at every budget.** In a terminating three-player example the root laws agree conditional on every installation. One caller compares a fresh reply with a reference and can ask for a second reply. Lean checks these programs at expected direct-call bound $1/2$, which also covers every looser bound. The paper gives a written construction for each $0<p<1$. At cost $7/64$ they require opposite strict commands under both rules. Lean verifies the stack executions, the budget and the substitutions. [Adaptive counterexample](PolicyIdentification/AdaptiveWitness.lean)
+**Adaptive programs can conceal the decision at every passive budget.** In a terminating three-player example the root laws agree conditional on every installation. One caller compares a fresh reply with a reference and can ask for a second reply. Lean checks these programs at expected direct-call bound $1/2$, which also covers every looser bound. The paper gives a written construction for each $0<p<1$. At cost $7/64$ they require opposite strict commands under both rules. Lean verifies the stack executions, the budget and the substitutions. [Adaptive counterexample](PolicyIdentification/AdaptiveWitness.lean)
 
 A second Lean witness uses only two active labels, one bit of reply state and at most two direct calls on any path. Conditional answer laws agree for every installation. After substitution the two thresholds are $1/4$ and $1/8$ under each rule, so price $3/16$ reverses both choices. [Two-call programs](PolicyIdentification/AdaptiveWitness.lean)
 
-If all players share one fair fallback sign, every root returns it for every routing. Observing the signs would change the experiment: with the whole installation revealed, $B_{ih}=\mathbb E[X S_h\mid i]$ needs only one run per installation at the chosen label.
+If all players share one fair fallback sign, every passive root returns it for every routing. With a revealed installation and an externally chosen root $i$, the observable $\mathbb E[X S_h\mid i]$ is entry $(i,h)$ of $B\,\mathbb E[SS^\top]$. For independent fair signs it gives $B_{ih}$. With a shared sign every entry is one.
 
 ## Using the library
 
@@ -168,6 +211,17 @@ example {n : ℕ} {p : ℝ} (Q R : PolicyIdentification.Routing (Fin n) p)
   (Execution.interpreter_policy_values_eq Q R (by decide) (by decide) h).1
 ```
 
+With prefix substitutions, the following checked example recovers the routing from two distinct roots. It uses the same import and open namespace as above.
+
+```lean
+example {n : ℕ} {p : ℝ} (hn : 2 ≤ n) (hp : 0 < p) (hsmall : p ≤ 1/3)
+    (Q R : PolicyIdentification.Routing (Fin n) p)
+    (h : Execution.DesignRunAgree (Active.prefixDesign n) Q R 2 1) : Q.weight = R.weight :=
+  (Execution.interpreter_prefix_chain hn hp hsmall 2 1).2 ⟨by decide, by decide⟩ Q R h
+```
+
+`Active.Covers 𝒥 caller target` means that some allowed set forces the target and leaves the caller free. `Active.PairCondition 𝒥` requires this for every distinct ordered pair. The abstract predicate for individual substitutions is `Active.SingleAgree`. For individual substitutions, `Execution.singleton_design_iff` converts between the two interpreter agreement predicates, and `Execution.singleton_abstract_iff` does so for the abstract laws.
+
 The protected names `PolicyIdentification.sign` (a Boolean return encoded as ±1) and `PolicyIdentification.Routing` require qualification when the namespace is open. The latter denotes the loopless copy network. The upstream `ProgramEquilibrium.Routing`
 allows self-calls, and `SelfLoops.erase` gives its loopless representative.
 
@@ -175,7 +229,7 @@ The abstract `identification_iff` uses `Fin n` to place the triangle witness on 
 
 ## Proofs
 
-The declarations below are listed in audit order, relative to the `PolicyIdentification` namespace. [Verify.lean](Verify.lean)
+The declarations below are grouped by result and source, relative to the `PolicyIdentification` namespace. [Verify.lean](Verify.lean)
 
 | Result and source | Lean declarations |
 |---|---|
@@ -185,8 +239,8 @@ The declarations below are listed in audit order, relative to the `PolicyIdentif
 | [Free choices](PolicyIdentification/Reachability.lean) | `Execution.free_causal_choice_iff`, `Execution.free_evidential_choice_iff` |
 | [Evidential ceiling](PolicyIdentification/Price.lean) | `Execution.evidential_ceiling`, `Execution.evidential_ceiling_attained`, `Execution.causal_budget_at_price`, `Execution.evidential_budget_at_price` |
 | [Size classification](PolicyIdentification/TwoPlayers.lean) | `Execution.identification_by_size` |
-| [Unknown sign law](PolicyIdentification/HiddenLaw.lean) | `HiddenLaw.weight_eq_of_episode`, `HiddenLaw.identification_iff`, `HiddenLaw.fits_iff_vertices`, `HiddenLaw.fits_iff_unlimited`, `HiddenLaw.two_player_recovery`, `HiddenLaw.rareFair_difference`, `HiddenLaw.singleton_recovery` |
-| [Command values under unknown signs](PolicyIdentification/HiddenCommand.lean) | `HiddenLaw.values_of_local_entry`, `HiddenLaw.command_values` |
+| [Unknown sign law](PolicyIdentification/HiddenLaw.lean) | `HiddenLaw.weight_eq_of_episode`, `HiddenLaw.identification_iff`, `HiddenLaw.fits_iff_vertices`, `HiddenLaw.fits_iff_unlimited`, `HiddenLaw.two_player_recovery`, `HiddenLaw.rareFair_difference`, `HiddenLaw.singleton_recovery`, `HiddenLaw.complete_pair_laws` |
+| [Command values under unknown signs](PolicyIdentification/HiddenCommand.lean) | `HiddenLaw.values_of_local_entry`, `HiddenLaw.command_values`, `HiddenLaw.values_of_pairs` |
 | [Two observable labels](PolicyIdentification/TwoRoots.lean) | `HiddenLaw.entry_from_two_roots`, `HiddenLaw.two_root_values` |
 | [Excitation upper bound](PolicyIdentification/TwoRoots.lean) | `HiddenLaw.all_but_one_recovery` |
 | [Excitation lower bound](PolicyIdentification/Excitation.lean) | `HiddenLaw.insufficient_installations` |
@@ -197,7 +251,7 @@ The declarations below are listed in audit order, relative to the `PolicyIdentif
 | [Reduced design family](PolicyIdentification/Reduced.lean) | `Execution.weight_eq_of_repeated_quartets`, `Execution.weight_eq_of_repeated_moments` |
 | [Moments of fair signs](PolicyIdentification/Moments.lean) | `mean_pair`, `mean_four`, `Agree.fourth_off` |
 | [Diagonal completion](PolicyIdentification/Completion.lean) | `fourth_trace`, `Agree.fourth_eq` |
-| [Identification of labelled sources](PolicyIdentification/Identification.lean) | `signed_permutation`, `weight_eq_of_agree` |
+| [Identification of labeled sources](PolicyIdentification/Identification.lean) | `signed_permutation`, `weight_eq_of_agree` |
 | [Abstract cutoff and counterexamples](PolicyIdentification/Boundary.lean) | `identification_iff`, `identification_iff_rational`, `Triangle.agree`, `triangle_counterexample` |
 | [Triangle experiments and incentives](PolicyIdentification/Reversal.lean) | `Triangle.quartet_gap`, `Triangle.half_quartet`, `Triangle.triangle_hit`, `Triangle.triangle_evidential_gain`, `Triangle.half_evidential_gain`, `Triangle.reversal`, `Triangle.quartet_distinguishes`, `Triangle.evidential_reversal`, `Triangle.half_joint_reversal`, `Triangle.joint_reversal` |
 | [Adaptive leaf reduction](PolicyIdentification/Adaptive.lean) | `Experiment.leafMass_eq_mixture`, `Experiment.leafMass_eq_of_agree` |
@@ -208,6 +262,30 @@ The declarations below are listed in audit order, relative to the `PolicyIdentif
 | [Reconstruction from first entries](PolicyIdentification/Replacement.lean) | `Routing.channel_eq_hit_mul_diag`, `Routing.recover_diagonal` |
 | [Self-loop erasure and the decision cutoff](PolicyIdentification/SelfLoops.lean) | `SelfLoops.firstHit_erase`, `SelfLoops.root_erase`, `SelfLoops.episode_erase`, `SelfLoops.entry_erase`, `SelfLoops.command_erase`, `SelfLoops.value_erase`, `SelfLoops.choices_iff`, `SelfLoops.identification_iff`, `SelfLoops.diagonal_fiber`, `SelfLoops.raw_not_identified` |
 | [Adaptive counterexample](PolicyIdentification/AdaptiveWitness.lean) | `AdaptiveWitness.passive`, `AdaptiveWitness.list_eq`, `AdaptiveWitness.command_terminates`, `AdaptiveWitness.reversal`, `AdaptiveWitness.TwoCalls.passive`, `AdaptiveWitness.TwoCalls.reversal` |
+| [Individual replacement experiments](PolicyIdentification/Active/Interpreter.lean) | `Execution.interpreter_ladder`, `Execution.every_target`, `Execution.all_but_one_target`, `Execution.one_target_of_three`, `Execution.one_target_of_many`, `Execution.activeRunAgree_iff` |
+| [Simultaneous replacements in the interpreter](PolicyIdentification/Active/DesignInterpreter.lean) | `Execution.interpreter_design_ladder`, `Execution.interpreter_pair_condition`, `Execution.designRunAgree_iff`, `Execution.substitute_profile`, `Execution.substitute_singleton` |
+| [Routing cutoffs above one third](PolicyIdentification/Active/AboveThird.lean) | `Execution.interpreter_design_ladder_above_third`, `Active.design_ladder_above_third`, `Active.exists_third_design_witness` |
+| [Uncovered pairs with a common caller](PolicyIdentification/Active/OneSource.lean) | `Execution.interpreter_design_one_target`, `Execution.interpreter_design_one_source`, `Active.design_one_source_iff`, `Active.channel_eq_of_one_source` |
+| [Pair coverage under different installation laws](PolicyIdentification/Active/AnyLaw.lean) | `Execution.interpreter_pair_condition_any_law`, `Active.weight_eq_of_covered_any_law` |
+| [Uniform identification over installation laws](PolicyIdentification/Active/LawFreeInterpreter.lean) | `Execution.interpreter_law_free_iff`, `Execution.interpreter_common_sign` |
+| [Individual replacement cutoffs](PolicyIdentification/Active/Ladder.lean) | `Active.ladder`, `Active.ladder_zero`, `Active.ladder_one`, `Active.ladder_two`, `Active.ladder_three`, `Active.exists_third_witness` |
+| [Completely separating designs](PolicyIdentification/Active/PairCondition.lean) | `Active.design_ladder`, `Active.pair_condition_iff`, `Active.weight_eq_of_covered` |
+| [Lower bounds from indistinguishable players](PolicyIdentification/Active/DesignData.lean) | `Active.design_two`, `Active.design_three`, `Active.weight_eq_of_design` |
+| [Uncovered pairs with a common target](PolicyIdentification/Active/OneTarget.lean) | `Active.design_one_target_iff` |
+| [Common-sign obstruction](PolicyIdentification/Active/CommonSign.lean) | `Active.law_free_iff`, `Active.exists_common_sign_witness` |
+| [Replacing every player individually](PolicyIdentification/Active/Basic.lean) | `Active.weight_eq_of_all` |
+| [One unavailable player](PolicyIdentification/Active/OneUntouched.lean) | `Active.weight_eq_of_one`, `Active.channel_eq_of_cross_of_hit` |
+| [Two unavailable players](PolicyIdentification/Active/Rigidity.lean) | `Active.weight_eq_of_two`, `Active.channel_eq_of_gram_of_hit` |
+| [Equal membership patterns](PolicyIdentification/Active/Designs.lean) | `Active.channel_eq_of_twins` |
+| [Prefix designs](PolicyIdentification/Active/Chain.lean) | `Execution.interpreter_three_chain`, `Execution.interpreter_prefix_chain`, `Execution.interpreter_three_design` |
+| [Known rows and peeling](PolicyIdentification/Active/Peeling.lean) | `Active.DesignAgree.cut_passive`, `Active.DesignAgree.cut_gram`, `Active.weight_eq_of_one_row`, `Active.DesignAgree.row_eq_of_minimal`, `Active.cut_eq_of_rows`, `Active.Peel.row_eq`, `Active.Peel.notMem_of_twin`, `Active.weight_eq_of_peel`, `Active.design_peel_iff`, `Active.peel_of_one_source`, `Execution.interpreter_design_peel` |
+| [Separating and union-closed designs](PolicyIdentification/Active/Separating.lean) | `Active.exists_minimal_below`, `Active.peel_of_isolating`, `Active.weight_eq_of_isolating_design`, `Active.peel_of_union_closed` |
+| [Designs closed under subsets](PolicyIdentification/Active/DownClosed.lean) | `Execution.down_closed_classification` |
+| [Every design through four labels](PolicyIdentification/Active/FourPlayers.lean) | `Active.weight_eq_of_at_most_four`, `Execution.classification_up_to_four`, `Execution.four_player_classification` |
+| [Coverage, decisions and the singleton APIs](PolicyIdentification/Active/Decision.lean) | `Execution.singleton_design_iff`, `Execution.singleton_abstract_iff`, `Execution.singleton_command_value`, `Execution.absorption_contrast`, `Execution.covered_command_gain`, `Execution.covered_command_values`, `Execution.two_repeat_iff`, `Execution.three_player_classification` |
+| [Combining singleton cuts](PolicyIdentification/Active/PairCut.lean) | `Active.pair_cut_cross` |
+| [Four-label joint-cut example](PolicyIdentification/Active/Union.lean) | `Execution.interpreter_four_design` |
+| [Sharp proposal-conditioned choice under unknown laws](PolicyIdentification/Active/Proposal.lean) | `Execution.one_root_proposal_reversal`, `Execution.covered_proposal_choice_iff` |
 
 ## License
 

@@ -3,32 +3,35 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[margin=1in]{geometry}
 \usepackage{array,longtable,float}
-\usepackage[hidelinks,pdfauthor={Adam Benenson},pdftitle={When passive simulation runs identify whether a policy change pays}]{hyperref}
+\usepackage[hidelinks,pdfauthor={Adam Benenson},pdftitle={When simulation runs identify whether a policy change pays in a copy network}]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prb}{\mathbb{P}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\trans}{^{\mathsf T}}
-\title{When passive simulation runs identify\\whether a policy change pays}
+\title{When simulation runs identify whether\\a policy change pays in a copy network}
 \author{Adam Benenson}
 \date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Each root in a loopless network copies a neighbour or returns its installed sign. On $n\ge3$ labelled players with row sums at most $0<p<1$ and independent fair signs, exact root-list laws identify the routing if and only if an episode permits four runs in total and three at one label. Pairs and repeated-label quartets suffice. Two players require $(2,2)$. For any distinct command and outcome labels and any price $0<c<p$, below the larger-network cutoff the same two networks reverse both the causal and the proposal-conditioned choice, even after unlimited independent resets. With independent signs of common mean $0<|m|<1$, the routing cutoff is $(3,2)$, and each decision has that same cutoff at every interior price $0<c<p$. With arbitrary hidden populations the four-run data characterize compatible routings by containment of occupied vertices. We derive the root laws from a stack interpreter. A terminating adaptive caller can defeat every probe design: Lean verifies an expected direct-call budget of $1/2$ (hence any larger bound); a written construction covers every positive bound.
+A controller observes terminal bits from a copy network and must price replacing one of its programs by a constant. For loopless labeled copy networks with independent fair fallback signs and row sums bounded by $0<p<1$, passive experiments on three or more players identify the routing exactly at four runs per installation, three allowed at one label. Below either cap, at each distinct command and outcome and each price $0<c<p$, observationally identical networks give opposite strict choices under both rules. If the controller can force the command player alone, a single outcome root per assignment measures the causal value under any installation law. Even when every target can be forced while each other caller is free, unknown proposal correlations can require two distinct roots to decide the proposal-conditioned choice. The answer laws follow from a stack interpreter. Once a caller may branch on a reply, identical passive laws can conceal opposite choices at every budget.
 \end{abstract}
+\section{What can simulation reveal about a command?}
 
-\section{What can passive simulation reveal?}
+In simulation-based program equilibrium a player can run other players' programs before choosing its own \cite{tennenholtz,cooper}. Oesterheld's $\epsilon$-grounded FairBot returns a base action with probability $\epsilon$ and otherwise simulates its opponent and copies the answer \cite{oesterheld}. Here a program can choose among several neighbors, and its base action is a hidden sign installed at the start of the episode. The controller has the exact law of the terminal bits for each permitted root list. The question is whether installing constant positive at one label improves success at another enough to pay its price, compared with installing constant negative for free.
 
-In simulation-based program equilibrium a player can run other players' programs before choosing its own \cite{tennenholtz,cooper}. Suppose a controller can query programs that pass a neighbour's answer back to the caller. It sees the terminal answers to its queries. It wants to install constant positive or constant negative at one label, measuring success at another. Repeated simulations share a hidden installation, and every execution draws fresh coins. Which experiments determine whether paying for the positive command improves the outcome?
+Independent runs at the same player share its installed sign until the environment resets. A total cap limits how many answers the controller can collect before that reset. A separate per-player cap limits replays at a particular label while other labels are still available. After reset the signs change: a replay then samples another installation and cannot supply the missing within-installation correlation.
+
+The causal comparison forces each command and averages success over the population. The proposal-conditioned comparison first observes a fresh baseline proposal and prices the matching command in that stratum, provided the proposal has positive probability. Under independent fair signs and at each interior price $0<c<p$, one-root substitution experiments decide the causal choice exactly when every other caller can be left free while the command is forced. At those prices the conditioned choice requires this coverage for every ordered pair. If the population is unknown, learning the network can still leave the conditioned choice undecided. Section~\ref{sec:substitution} proves these decision statements; our companion paper studies substitution designs for learning the network \cite{compB}.
 
 The conditional root means satisfy $Y=QY+DS$, a cyclic linear structural equation model with independent Rademacher disturbances. Recovering the mixing matrix $B=(I-Q)^{-1}D$ from a full fourth cumulant is classical ICA \cite{comon,anandkumar}. Diagonal normalization of $B^{-1}$ is the LiNGAM step \cite{shimizu}. Here one observes Bernoulli draws with signed mean $Y_i$. Capping repeats at three withholds every pure fourth diagonal. Lemma~\ref{lem:completion} completes those entries by inverse-covariance contraction; strict column maxima label the sources even in cycles.
 
-Our contribution is a sharp operational cutoff in two budgets, total roots and roots per label. Only $O(n^3)$ designs are needed. Below either cap a reversed triangle preserves every permitted answer law, yet changes a specified decision at \emph{each} interior price. At zero price the two decisions need different budgets, $(2,2)$ for forcing and $(2,1)$ for conditioning on a proposal. We also determine exactly which competing networks can explain the observations under arbitrary correlated signs.
+For passive experiments we obtain a sharp operational cutoff in two budgets, total roots and roots per label. Only $O(n^3)$ designs are needed. Below either cap a reversed triangle preserves every permitted answer law, yet changes a specified decision at \emph{each} interior price. At zero price the two decisions need different budgets, $(2,2)$ for forcing and $(2,1)$ for conditioning on a proposal. We also determine exactly which competing networks can explain the observations under arbitrary correlated signs.
 
 \section{The experiment and its sharp boundary}\label{sec:experiment}
 
@@ -48,6 +51,23 @@ Indeed paths avoiding $i$ keep their answers; at first entry the remaining succe
 
 A design is a list $L=(i_1,\ldots,i_{|L|})$ of root labels. It is \emph{permitted} at $(t,r)$ if $|L|\le t$ and each label occurs at most $r$ times. Execute independent roots conditional on the installation and denote the answers by $X_1,\ldots,X_{|L|}$. The data are the probabilities $\Prb_Q(X=x\mid L)$ for every permitted $L$ and every $x\in\{-1,+1\}^{|L|}$. We write $Q\sim_{t,r}Q'$ when the two collections agree. Here $L$ is fixed by design.
 
+
+A cut forces a set of players to assigned constants. It covers a caller into a target if it leaves the caller free while forcing that target. A command-only design offers just the singleton cut at the command player, alongside passive observation. Table~\ref{tab:decisions} compares the budgets for pricing a command under these experiments.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule Experiments & Quantity & Budget & Status\\\midrule
+Fair signs, passive, $n\ge3$ & Either choice & $(4,3)$ sharp & Lean (Thm.~\ref{th:code})\\
+Command alone available & Causal levels & $(1,1)$ suffices & Lean (proof of Thm.~\ref{act:choice})\\
+All callers covered into command & Causal gain & $(1,1)$ sharp & Lean upper, written lower (Thm.~\ref{act:choice})\\
+Complete coverage & Conditioned choice & $(2,1)$ sharp & Lean (Thm.~\ref{act:proposals})\\
+Command-only design & Conditioned choice & $(2,2)$ sharp & Written (Prop.~\ref{prop:partialChoice})\\
+\bottomrule
+\end{tabular}
+\caption{Decision budgets for a specified command and distinct outcome at $0<c<p$. The substitution rows allow arbitrary unknown installation laws. Both proposals must have positive mass for the conditioned choice.}\label{tab:decisions}
+\end{table}
+
 \begin{theorem}[Passive identification; Lean]\label{th:main}
 For all $n\ge2$, $0<p<1$ and $t,r\in\mathbb N$, agreement $Q\sim_{t,r}Q'$ implies $Q=Q'$ for every pair of routings if and only if
 \[
@@ -58,7 +78,7 @@ in coordinatewise order. Restricting all routing weights to rationals gives the 
 
 \end{theorem}
 
-The claim is uniform in the routing. An empty graph, isolated vertices, symmetries and arbitrarily small positive weights all belong to the model. The upper bound uses a family of lists with different choices of labels. At the lower bound the same pair of networks defeats every permitted list. Section~\ref{sec:adaptive} extends their agreement to observers who adapt within and across episodes.
+Sections~\ref{sec:upper} and~\ref{sec:lower} prove sufficiency and necessity, respectively; Section~\ref{sec:stack} identifies the experiment with stack executions. The claim is uniform in the routing. An empty graph, isolated vertices, symmetries and arbitrarily small positive weights all belong to the model. The upper bound uses a family of lists with different choices of labels. At the lower bound the same pair of networks defeats every permitted list. Section~\ref{sec:adaptive} extends their agreement to observers who adapt within and across episodes.
 
 \section{A construction using four runs}\label{sec:upper}
 
@@ -92,7 +112,7 @@ Four fresh roots & Multiplicities & Source of $T_{ijkl}$\\ \midrule
 \quartet{i}{i}{i}{j} & $3+1$ & used in a diagonal slice\\
 \quartet{i}{i}{i}{i} & $4$ & inverse-covariance contraction\\ \bottomrule
 \end{tabular}
-\caption{Four runs at the minimal budgets $(4,3)$. Each box is a fresh root. The three used patterns supply $T$ from the quartet moment and pair moments via \eqref{eq:pairing}.}\label{tab:design}
+\caption{Lean construction of four runs at the minimal budgets $(4,3)$. Each box is a fresh root. The three used patterns supply $T$ from the quartet moment and pair moments via \eqref{eq:pairing}.}\label{tab:design}
 \end{table}
 
 \begin{lemma}[Diagonal completion; Lean]\label{lem:completion}
@@ -114,8 +134,8 @@ In particular the raw cumulant contracts to $-2G_{ij}$. Set $j=i$. The only unob
 The denominator is the squared norm of column $i$ of $B^{-1}$ and is positive. This argument uses no difference in source kurtoses: every installed sign has fourth cumulant $-2$.
 \end{proof}
 
-\begin{lemma}[Labelled slices; Lean]\label{lem:slices}
-The pair matrix and the diagonal slices uniquely determine the labelled routing.
+\begin{lemma}[Labeled slices; Lean]\label{lem:slices}
+The pair matrix and the diagonal slices uniquely determine the labeled routing.
 \end{lemma}
 \begin{proof}
 Set $A_i=T_iG^{-1}$. Factoring the slice gives
@@ -144,7 +164,7 @@ Count all pairs and then the quartets of types $3+1$, $2+2$ and $2+1+1$, respect
 With the larger family including all-distinct quartets, there is another proof: equal completed tensors make $O$ orthogonal and preserve the fourth-power sum. Applying the two identities to a unit coordinate gives $\sum_h O_{ih}^2=\sum_h O_{ih}^4=1$, forcing a signed permutation. Positivity and the column maxima identify its signs and labels.
 
 \begin{lemma}[Two players; Lean]\label{lem:two}
-At $n=2$ the pair matrix identifies both labelled rows, and neither budget can be lowered.
+At $n=2$ the pair matrix identifies both labeled rows, and neither budget can be lowered.
 \end{lemma}
 \begin{proof}
 Write the two rows as $((1+u)/2,(1-u)/2)$ and $((1+v)/2,(1-v)/2)$. The first column's strict maximum gives $u>v$. Twice the three pair moments minus one give $u^2,v^2,uv$. Hence $u-v$ is the positive square root of $u^2-2uv+v^2$, and $u=(u^2-uv)/(u-v)$ determines both rows. For necessity, compare a single edge of any weight $0<a\le p$ with its reversal. Both singleton laws are fair, and both distinct-label pairs have correlation $a$. Equation~\eqref{eq:mass} gives all admissible laws if $r\le1$ or $t\le1$. A rational $a$ gives the rational-weight witness. With one player the only loopless routing is zero.
@@ -152,7 +172,7 @@ Write the two rows as $((1+u)/2,(1-u)/2)$ and $((1+v)/2,(1-v)/2)$. The first col
 
 \subsection{Unknown or biased fallback signs}
 
-Write $\mathcal V_Q=\{B_Qs:s\in\{-1,1\}^n\}$ for the labelled stopping vectors. The installation law may now differ between models. A candidate $Q$ \emph{fits} the data if some probability distribution on its installations gives all the specified answer laws.
+Write $\mathcal V_Q=\{B_Qs:s\in\{-1,1\}^n\}$ for the labeled stopping vectors. The installation law may now differ between models. A candidate $Q$ \emph{fits} the data if some probability distribution on its installations gives all the specified answer laws.
 
 \begin{theorem}[Occupied vertices; Lean]\label{th:vertices}
 For every generating routing $R$ and every installation law $\pi$, the following three conditions on $Q$ are equivalent:
@@ -181,7 +201,7 @@ For two players set $u=\Prb(S_0\ne S_1)$ and $x_i=2B_{i0}-1$. The observable pai
 \end{proof}
 
 \begin{proposition}[Minimum excitation support; Lean at fixed $p<1/2$, written worst-budget lower bound]\label{prop:support}
-For $n\ge3$, the minimum size of a set of installations whose occupancy guarantees routing identification against an arbitrary competing sign law, uniformly over $0<p<1$, is $n$. At each fixed $0<p<1/2$ the minimum is exactly $n-1$.
+For $n\ge3$, occupying the $n$ single-negative installations guarantees identification at $(4,3)$ against an arbitrary competing sign law at every $0<p<1$. Conversely, for every specified set of $k\le n-1$ installations there exist a budget $0<p<1$, a generating law occupying that set and a different admissible routing with the same observations. At each fixed $0<p<1/2$ the minimum sufficient size is exactly $n-1$. For a prescribed $p\in[1/2,1)$ these bounds leave the minimum undetermined between $n-1$ and $n$.
 \end{proposition}
 \begin{proof}
 Sufficiency is Theorem~\ref{th:vertices}. For $k\le n-1$ specified installations let $r_h=(1,s_h^1,\ldots,s_h^k)$. A linear dependence $\sum_h u_h r_h=0$ has $\sum_h u_h=0$. Adding a sufficiently small nonzero multiple of $u$ to a strictly positive probability row preserves its sum and all $k$ means. Realize this row as the only nontrivial row of a stopping channel: that player stops with the diagonal probability and calls each of the other, immediately stopping players with the corresponding off-diagonal probability.
@@ -254,7 +274,7 @@ Insert the two triangle rows into \eqref{eq:pairing}. The pair terms cancel by r
 \section{How the stack realizes the probe law}\label{sec:stack}
 
 \paragraph{Fresh calls and marked endpoints.}
-The operational semantics is the stack interpreter of the \emph{program-equilibrium} library \cite{library}. A running configuration identifies the active player, its private state and its suspended caller frames. A call pushes a return continuation and enters the child. On a reply the continuation resumes the caller. At fixed $s$, compile row $i$ to a program that draws a neighbour or a stop. A stop returns $s_i$. After a call the continuation simply returns the received bit.
+The operational semantics is the stack interpreter of the \emph{program-equilibrium} library \cite{library}. A running configuration identifies the active player, its private state and its suspended caller frames. A call pushes a return continuation and enters the child. On a reply the continuation resumes the caller. At fixed $s$, compile row $i$ to a program that draws a neighbor or a stop. A stop returns $s_i$. After a call the continuation simply returns the received bit.
 
 Write $\rho_i(b)$ for the root's eventual probability of returning bit $b$. The interpreter's fresh-subcall return law equates the mass of a reply from a child under its suspended stack with the same child's root return mass. The compiled first step therefore gives
 \[
@@ -269,7 +289,7 @@ For a fixed list, each position is an independent root execution of the installe
 
 An external observer chooses roots and consumes their returned bits. Only the queried programs run on the stack. The tree and the reset schedule operate on the fresh-root law just derived.
 
-A deterministic experiment tree either stops or selects a label and branches on the reply. A string of answers determines a single labelled path when it reaches a leaf. At fixed $s$ its probability is the product along that path. Averaging over $s$ gives the corresponding fixed-list mass. A private seed selects the tree independently of the installation and of every execution coin. Budgets must hold along every leaf, even a leaf of probability zero.
+A deterministic experiment tree either stops or selects a label and branches on the reply. A string of answers determines a single labeled path when it reaches a leaf. At fixed $s$ its probability is the product along that path. Averaging over $s$ gives the corresponding fixed-list mass. A private seed selects the tree independently of the installation and of every execution coin. Budgets must hold along every leaf, even a leaf of probability zero.
 
 \begin{theorem}[Independent resets; Lean]\label{th:episodes}
 Suppose $Q\sim_{t,r}Q'$. Any capped schedule using fresh independent installations has the same probability law on the countable sequence of leaf transcripts in both models. Each tree may depend on the complete preceding history. A randomized schedule may use a shared private seed with probability law $\mu$, independent of all installations and execution coins, with a $\mu$-almost-everywhere measurable seed-to-transcript-law map. Pointwise equality suffices for equality of the formal mixtures; measurability makes the mixture a probability law of the sampled schedule.
@@ -281,7 +301,7 @@ For a fixed seed, the trees after a given history are the same in the two models
 
 \section{When does changing the code pay?}\label{sec:decision}
 
-Fix a command label $i$ and an outcome label $j$. A baseline invocation of $i$ proposes a sign $b$. Replace the program at $i$ by constant $b$ and execute $j$ with fresh coins in the same installation. The payoff is $\one_{\{X^{i\gets b}(j)=+1\}}-c\one_{\{b=+1\}}$. A controller can evaluate the commands by forcing each sign or by conditioning on the observed proposal. These are the causal and action-evidential comparisons in the sense of Everitt, Leike and Hutter \cite{everitt}. Simulation-based program equilibrium asks which strategies can be sustained when a program may run another player's code \cite{oesterheld,cooper}. Here the observer runs a fixed network and must price a later substitution from its passive laws.
+Fix a command label $i$ and an outcome label $j$. A baseline invocation of $i$ proposes a sign $b$. Replace the program at $i$ by constant $b$ and execute $j$ with fresh coins in the same installation. The payoff is $\one_{\{X^{i\gets b}(j)=+1\}}-c\one_{\{b=+1\}}$. A controller can evaluate the commands by forcing each sign or by conditioning on the observed proposal. Gibbard and Harper, Lewis, and Joyce distinguish utility under a counterfactual action from utility conditional on choosing it \cite{gibbard,lewis,joyce}. In this experiment the forced and proposal-weighted values implement the causal and action-evidential comparisons of Everitt, Leike and Hutter \cite{everitt}. Simulation-based program equilibrium asks which strategies can be sustained when a program may run another player's code \cite{oesterheld,cooper}. Here the observer runs a fixed network and must price a later substitution from its passive laws.
 
 In the stack interpreter the entry probability of Section~\ref{sec:experiment} measures a first-entry event before root return. At a non-target caller the suspended frame only copies its child's answer. Removing that frame preserves the child's finite-horizon entry event, giving the first-step equations $H_{ii}=1$ and $H_{ji}=\sum_k Q_{jk}H_{ki}$ for $j\ne i$. Uniqueness for this boundary problem identifies the interpreter probability. In particular $H_{ji}\le p$ when $j\ne i$.
 
@@ -308,7 +328,7 @@ Benefit before cost & Forward & Reverse\\ \midrule
 Causal & $1/4$ & $1/2$\\
 Evidential & $3/7$ & $4/7$\\ \bottomrule
 \end{tabular}
-\caption{Benefits of changing player $0$'s command, measured at player $1$, when $a=1/2$. At cost $9/20$, both rules prefer the negative command on the forward triangle and the positive command on the reverse.}\label{tab:benefits}
+\caption{Lean triangle benefits for changing player $0$'s command, measured at player $1$, when $a=1/2$. At cost $9/20$, both rules prefer the negative command on the forward triangle and the positive command on the reverse.}\label{tab:benefits}
 \end{table}
 
 \begin{lemma}[Triangle benefits; Lean]\label{lem:rates}
@@ -384,12 +404,14 @@ The Vandermonde determinant is a product of nonzero pairwise differences. Thus t
 \end{proof}
 
 \begin{proposition}[Two observable labels with independent fair signs; written proof]\label{prop:linear}
-For independent fair signs, at most $2n$ runs at $i,j$ suffice for $H_{ji}$ and both command values. Uniformly over $p<1$ the necessary number of runs is of order $n$.
+For independent fair signs, at most $2n$ runs at $i,j$ suffice for $H_{ji}$ and both command values. Fix any $0<c<p<1$ and $n\ge3$. Even the specified strict causal choice can require at least $n-1$ runs at the two labels.
 \end{proposition}
 \begin{proof}
 For each real $x$, the order-$2k$ cumulant of $Y_j-xY_i$ divided by the single-sign cumulant gives $\sum_h(B_{jh}-xB_{ih})^{2k}$. These divisors are nonzero by the alternating nonzero coefficients of $\tanh$, obtained recursively from $(\tanh)'=1-\tanh^2$. Newton's identities at $1\le k\le n$ give the polynomial with roots $(B_{jh}-xB_{ih})^2$. Its linear factors in the root variable over $\mathbb R[x]$ recover this multiset, and each nonconstant squared polynomial has the unique finite zero $B_{jh}/B_{ih}$ with $B_{ih}>0$. Constant factors contribute no ratios. The least recovered ratio equals $H_{ji}$ by the first-entry inequality and equality at $h=i$. Pair laws give both command values as in Theorem~\ref{th:vertices}.
 
-This run budget has optimal order in $n$ uniformly over $p<1$. Take $q_0=n-1$ distinct $z_k\in(0,1)$, assigning their minimum $h$ to label $i$. Let $i$ stop uniformly among itself and $q_0-1$ absorbing labels, via direct calls. Let $j$ call $i$ with probability $h$ and each of those other labels $k$ with probability $(z_k-h)/q_0$, stopping at itself otherwise. The paired columns are $(1/q_0,z_k/q_0)$ and $(0,1-\bar z)$. Perturbing only the constant term of the monic polynomial with roots $z_k$ keeps the roots real, distinct and positive for small perturbations, and moves the minimum. For $q_0\ge2$ the first $q_0-1$ power sums, including $\bar z$, are unchanged. Every joint cumulant through degree $q_0-1$ therefore agrees. All two-root lists of length at most $n-2$ agree, while a price between the minima reverses the causal choice. The construction allows $p$ to approach one with $n$.
+Put $q=n-1$. On the labels other than $j$ choose distinct positive weights $w_k$ summing to one, with $w_i$ largest and greater than $1-p$. Player $i$ stops locally with probability $w_i$ and calls the other anchors at rates $w_k$; these anchors stop immediately. Choose $s>0$ small enough that $K=c-s/w_i>0$ and $K+qs<p$. Let $j$ call $i$ at rate $h=K+s/w_i$ and each remaining anchor $k$ at rate $s(1-w_k/w_i)$. Its row sum is $K+qs$. The paired stopping columns at $i,j$ are $(w_k,Kw_k+s)$ and $(0,1-K-qs)$.
+
+Keep $K,s$ fixed. Define $P(z)=\prod_{k\ne j}(z-w_k)$ and replace it by $P(z)+\tau$ for real $\tau$ near zero. Around each $w_k$ take a disjoint interval contained in $(0,1)$. Since $P'(w_k)\ne0$, the implicit function theorem gives a differentiable real root $w_k(\tau)$ in that interval. These $q$ branches exhaust the roots and preserve their order. At the largest root $P'(w_i)=\prod_{k\ne i,j}(w_i-w_k)>0$, so $w_i'(0)=-1/P'(w_i)<0$. The first $q-1$ power sums, including the sum of the weights, stay fixed by Newton's identities. Both row budgets have strict slack. The call rate has derivative $-s w_i'(0)/w_i^2>0$. Thus opposite perturbations put $h$ strictly on either side of its original value $c$. The variable part of the mixed cumulant of orders $u,v$, $1\le u+v\le q-1$, is the single-sign cumulant times $\sum_k w_k^u(Kw_k+s)^v$. Its polynomial degree is at most $q-1$. All these cumulants and moments therefore agree, as do the laws of all two-label lists through length $n-2$. This proves the claimed lower bound with both price and row budget fixed as $n$ grows.
 \end{proof}
 
 \begin{proposition}[Evidential ceiling; Lean]\label{prop:ceiling}
@@ -400,28 +422,53 @@ Put $h=H_{ji}$ and $k=B_{j\cdot}-h B_{i\cdot}$. This is the endpoint mass avoidi
 \end{proof}
 
 \begin{proposition}[Expensive choices on three players; written proof]\label{prop:expensive}
-For exactly three players, ask whether positive strictly beats negative at a specified off-diagonal evidential choice. Let $e_*(p)=p(1+2p)/(1+p+p^2)$. The sharp budgets are $(4,3)$ for $0<c<e_*(p)$ and $(4,2)$ for $e_*(p)\le c<2p/(1+p)$. At the upper endpoint and above, positive never strictly pays.
+For exactly three players with independent fair signs, ask whether positive strictly beats negative at a specified off-diagonal evidential choice. Let $e_*(p)=p(1+2p)/(1+p+p^2)$. The sharp budgets are $(4,3)$ for $0<c<e_*(p)$ and $(4,2)$ for $e_*(p)\le c<2p/(1+p)$. At the upper endpoint and above, positive never strictly pays.
 \end{proposition}
 \begin{proof}
-We first classify the ambiguity at $(4,2)$. Suppose distinct channels $B,C$ fit. Their Grams coincide, so $C=BO$ with $O$ orthogonal fixing $\one$. Along the path $Q\mapsto\lambda Q$, $0\le\lambda\le1$, the determinant of $I-\lambda Q$ varies continuously from one and never vanishes since $\|\lambda Q\|_\infty<1$. The channel determinant $\prod_i d_i/\det(I-Q)$ is therefore positive in both models. Thus $O$ rotates the plane perpendicular to $\one$. A rotation by $120^\circ$ cyclically permutes coordinates and its powers do the same. Since both matrices have each column maximum on its diagonal, the only admissible such permutation is the identity.
+\emph{Which fourth moments constrain a pair of fits?}
+Suppose two different channels $B,C$ have equal $(4,2)$ data. They have the same Gram matrix, so $C=BO$ with $O$ orthogonal and $O\one=\one$. The row bound makes $I-\lambda Q$ invertible for $0\le\lambda\le1$. Its determinant starts at one and stays positive, so $\det B=\prod_i d_i/\det(I-Q)>0$, and likewise $\det C>0$. Thus $O$ acts by a rotation of angle $\phi$ on $\one^\perp$. A rotation by a multiple of $2\pi/3$ permutes the three coordinates. A nonidentity such permutation moves the unique maximum of a column away from its own label, which is impossible for a stopping channel. Hence $e^{3\mathrm i\phi}\ne1$.
 
-Center each stochastic row of $B$ by subtracting $\one^\mathsf T/3$, and identify the resulting plane with $\mathbb C$, writing $z_i$ for row $i$. Choose the normalization so the entries are $\Re(z_i\omega^h)$, $h=0,1,2$, for a primitive cube root $\omega$. Expanding each real part as $(z_i\omega^h+\overline z_i\omega^{-h})/2$, the quadratic frequencies are $0,\pm2$ and the quartic frequencies are $0,\pm2,\pm4$. Summing over $h=0,1,2$ retains only multiples of three, hence only the rotation-invariant constant. In a cubic product the surviving frequencies are $\pm3$, giving $\tfrac34\Re(z_i z_j z_k)$. Rotation by angle $\phi$ therefore changes the cubic sum by $\mathcal F(u,v,w)=\Re(\lambda uvw)$ with $\lambda=\tfrac34(e^{3\mathrm i\phi}-1)\ne0$. Write $\mathcal F_{ijk}=\mathcal F(z_i,z_j,z_k)$. Equality of the uncentered fourth slices at $iijj$ and $iijk$ in the two models gives, respectively,
+Let $\omega=e^{2\pi\mathrm i/3}$. A real triple of sum zero has a unique expression $(\Re(z\omega^h))_{h=0}^2$. Write $B_{ih}=1/3+\Re(z_i\omega^h)$ and choose the sign of $\phi$ so that in $C$ each $z_i$ becomes $e^{\mathrm i\phi}z_i$. The scaled cumulant observed for a permitted quartet $(i,j,k,l)$ is $\sum_h B_{ih}B_{jh}B_{kh}B_{lh}$ by \eqref{eq:pairing}. To compare it between channels expand the four factors around $1/3$. In a term with $m$ centered factors use $\Re(z\omega^h)=(z\omega^h+\bar z\omega^{-h})/2$. Choosing $b$ unconjugated factors gives frequency $2b-m$: summing over $h$ kills the term unless $3$ divides that frequency. For $m=1$ nothing survives; for $m=2,4$ only frequency zero survives, and its value is invariant under rotation. For $m=3$ the surviving product sum is $\tfrac34\Re(z_i z_j z_k)$ because frequencies $3,-3$ each contribute three copies with coefficient $1/8$. Its change is the real trilinear form
 \[
- \mathcal F_{iij}+\mathcal F_{ijj}=0,\qquad \mathcal F_{iij}+\mathcal F_{iik}+2\mathcal F_{ijk}=0
- \quad(i,j,k\text{ distinct in the second equation}).
+ \mathcal F(u,v,w)=\Re(\lambda uvw),\qquad
+ \lambda=\tfrac34(e^{3\mathrm i\phi}-1).
 \]
-Indeed only the cubic terms in the expansion around $1/3$ can differ. Summing the second equations and using the first gives $\mathcal F_{012}=0$. The six terms with two equal indices therefore alternate between $b$ and $-b$ around the cycle. Here $b\ne0$: for two nonparallel nonzero rows of arguments $\phi,\psi$, simultaneous vanishing at $iij$ and $ijj$ would give $\phi-\psi\in\pi\mathbb Z$. Such a pair exists by invertibility.
-
-Write $0=\sum_i\alpha_i z_i$ with $\sum_i\alpha_i=1$; the rows are affinely independent. Contracting with $\mathcal F(z_i,z_j,\cdot)$ gives $\alpha_i=\alpha_j$ for each pair. Now $\sum_i z_i=0$, so $\mathcal F_{iii}=0$ as well. The three noncollinear vectors lie on the three zero lines of $\Re(\lambda z^3)$, spaced by $60^\circ$. Their sum is zero, so their directions surround the origin. The only such choice of one ray from each line gives successive angles of $120^\circ$; the sine rule then gives equal lengths. Thus the rows are cyclic permutations of one another; positive determinant chooses the cyclic order. Both channels, and hence their inverse routings, are circulant.
-
-Write $x,y$ for the clockwise and counterclockwise weights of either candidate and $s=x+y$. The first-step equations give $H_{ji}=(x+y^2)/(1-xy)$ in one direction. The common off-diagonal Gram entry is $g=(s-xy)/(1+s+s^2-3xy)$, obtained from the two conjugate eigenvalues of the circulant channel. Since $G_{ii}=1-2g$, the benefit is $g(1+2H_{ji})$. At fixed $s$, $g$ decreases with $xy$ (the derivative has numerator $-(1-s)^2$), and $H_{ji}\le s$. Thus both candidates have benefit at most $e_*(s)\le e_*(p)$. For each price in $(0,e_*(p))$ continuity and the strict triangle interval from Section~\ref{sec:decision} give a rate with $e_f(a)<c<e_r(a)=e_*(a)$.
-
-Finally, below four total runs the fair laws see at most the Gram. Start with two players copying each other at rate $x=c/(2-c)<p$, with an isolated third player. Perturb all zero off-diagonal weights to small positive values and adjust $x$ slightly to restore benefit $c$: continuity and the strict increase of $2x/(1+x)$ give this by bracketing. The resulting routing has strictly positive off-diagonal weights and strict row slack. Relabel $i=0$, $j=1$ and rotate by $C(\phi)=B\exp(\phi J_0)$, using the skew matrix $J_0$ with cyclic columns $(0,1,-1)^\mathsf T$, $(-1,0,1)^\mathsf T$, $(1,-1,0)^\mathsf T$. This preserves the Gram and $C\one=\one$. The inverse-diagonal formula varies continuously near the strictly feasible routing. Its reconstructed rows have positive off-diagonals and strict slack; since $C^{-1}\one=\one$, their stop probabilities equal $1/(C^{-1})_{ii}$, verifying that $C$ is their channel. At the isolated-third-player limit the derivative is
+Write $\mathcal F_{ijk}=\mathcal F(z_i,z_j,z_k)$. In a fourth moment the changed terms each have one constant factor $1/3$. Dropping each of the four indices in turn, equality for $iijj$ and $iijk$ therefore gives
 \[
- \left.\frac{d}{d\phi}\frac{C_{10}(\phi)}{C_{00}(\phi)}\right|_{0}
+ \mathcal F_{iij}+\mathcal F_{ijj}=0,\qquad
+ \mathcal F_{iij}+\mathcal F_{iik}+2\mathcal F_{ijk}=0
+ \quad(i,j,k\ \text{all distinct in the second equation}).
+\]
+Sum the second equality over the three choices of doubled index. The terms with two equal indices cancel in pairs by the first equality, leaving $6\mathcal F_{012}=0$. It follows that $\mathcal F_{iij}=-\mathcal F_{iik}$ and $\mathcal F_{iij}=-\mathcal F_{ijj}$ for distinct labels. These sign changes connect all six two-index terms, so they have a common magnitude. It is positive: the centered rows span the plane since $B$ is invertible. Choose nonparallel rows with arguments $\theta_i,\theta_j$. If both $\Re(\lambda z_i^2 z_j)$ and $\Re(\lambda z_i z_j^2)$ vanished, their arguments would agree modulo $\pi$; subtracting them gives $\theta_i-\theta_j=0\bmod\pi$, a contradiction.
+
+\emph{Bounding the benefit of either fit.}
+The three rows of $B$ are affinely independent in the stochastic plane. Take the unique real barycentric coefficients of its center, so $\sum_i\alpha_i=1$ and $\sum_i\alpha_i z_i=0$. For distinct $i,j,k$, trilinearity gives
+\[
+ 0=\alpha_i\mathcal F_{iij}+\alpha_j\mathcal F_{ijj}
+      +\alpha_k\mathcal F_{ijk}=(\alpha_i-\alpha_j)\mathcal F_{iij}.
+\]
+Hence all $\alpha_i=1/3$. Now $\sum_i z_i=0$; applying $\mathcal F(z_i,z_i,\cdot)$ and the second displayed fourth-moment constraint gives $\mathcal F_{iii}=0$. Each $z_i$ lies on a zero line of $\Re(\lambda z^3)$. There are three such lines, spaced by $\pi/3$. No $z_i$ is zero, and no two can be on the same line, since either event would force a two-index term $\mathcal F_{iij}$ to vanish. The positive sum relation places the origin strictly inside the triangle. Thus the three gaps between successive rays are all less than $\pi$. They are positive multiples of $\pi/3$ with sum $2\pi$, so all three are $2\pi/3$. Resolving $\sum_i z_i=0$ along these three directions gives equal lengths. A rotation of a centered row by $2\pi/3$ shifts its coordinates cyclically. The rows are therefore the three cyclic shifts of one row. Among their two possible orders starting from row zero, the circulant order has positive determinant (its eigenvalues are one and a nonzero conjugate pair); exchanging the last two rows reverses that sign. Hence the positive determinants select the circulant order for both candidates, and their routings are circulant by the inverse-row formula.
+
+For either routing let $x$ be the direct edge weight from the outcome to the command, $y$ the weight in the other direction, and $s=x+y\le p$. If $h$ is first entry from the outcome and $h'$ first entry from the remaining player, the first step gives $h=x+yh'$ and $h'=y+xh$, hence $h=(x+y^2)/(1-xy)\le s$. The two nonconstant channel eigenvalues are $(1-s)/(1-x\omega-y\bar\omega)$ and its conjugate. The squared denominator is $1+s+s^2-3xy$. The Gram has row sum one and common off-diagonal $g$, hence its nonconstant eigenvalue is $1-3g$. Equating this to the squared channel eigenvalue gives
+\[
+ g=\frac{s-xy}{1+s+s^2-3xy},\qquad
+ G_{ii}=1-2g,\qquad G_{ji}+(1-G_{ii})h=g(1+2h).
+\]
+At fixed $s$ the derivative of $g$ in $xy$ is $-(1-s)^2/(1+s+s^2-3xy)^2$. Thus $g\le s/(1+s+s^2)$ and the benefit is at most $e_*(s)\le e_*(p)$; differentiating $e_*$ gives positive numerator $1+4s+s^2$. At $c\ge e_*(p)$ all members of any ambiguous fit therefore decline the strict positive choice, even at equality. A unique fit decides it directly. Below $e_*(p)$, Theorem~\ref{th:code} gives the strict triangle reversal below $(4,3)$. Proposition~\ref{prop:ceiling} settles prices at or above the global ceiling.
+
+\emph{Why three total roots cannot suffice in the expensive interval.}
+At most three fair roots reveal only the Gram: all odd products vanish by global sign symmetry. Start with two players copying each other at rate $x_0=c/(2-c)<p$ and an isolated third player. Their benefit $2x_0/(1+x_0)$ equals $c$. Choose $0<x_-<x_0<x_+<p$ so that the benefits at the endpoints bracket $c$. At each of the four absent directed edges insert the same small positive weight. The inverse and all thresholds vary continuously; for sufficiently small insertions the row bounds still have strict slack throughout $[x_-,x_+]$, and the two endpoint benefits still bracket $c$. The intermediate value theorem now gives a strictly feasible routing with benefit exactly $c$. By taking the bracket and the insertions small it can be made arbitrarily close to the starting routing.
+
+Relabel the command and outcome as $0,1$. Rotate the fitted channel to $C(\phi)=B\exp(\phi J)$, where $J$ has cyclic columns $(0,1,-1)^\mathsf T$, $(-1,0,1)^\mathsf T$, $(1,-1,0)^\mathsf T$. This preserves the Gram and the row sums. To see feasibility, set $F=C(\phi)^{-1}$, $d_i'=1/F_{ii}$ and $Q'_{ij}=-d_i' F_{ij}$ for $i\ne j$, with zero diagonal. At $\phi=0$ all $d_i'$ and all off-diagonal weights are positive and the row budgets are strict. The inequalities persist near zero by continuity. Because $F\one=\one$, $\sum_{j\ne i}Q'_{ij}=1-d_i'$, and $I-Q'=\operatorname{diag}(d_i')F$. Thus the rotated matrix really is the stopping channel of this routing.
+
+At the isolated-third-player limit the first column of $C'(0)=BJ$ is $B_{\cdot 1}-B_{\cdot 2}$, and differentiation gives
+\[
+ \left.\frac{d}{d\phi}\frac{C_{10}(\phi)}{C_{00}(\phi)}\right|_0
  =\frac{B_{00}B_{11}-B_{10}B_{01}}{B_{00}^2}>0 .
 \]
-The numerator is the positive two-player block determinant. This derivative stays nonzero after the small feasible perturbation, so opposite small angles move first entry to opposite sides of its central value. Since $G_{ii}<1$, the evidential benefits also straddle $c$. One probe per label permits at most three runs on this ground set. This proves necessity of both budgets in the expensive range. Adding isolated labels preserves these lower witnesses at every larger size: their independent fair replies contribute identical factors. For $n\ge4$ the argument gives necessity of at least $(4,2)$ and sufficiency of $(4,3)$ on $[e_r(p),2p/(1+p))$. The three-dimensional rotation classification uses a plane, and leaves sufficiency of $(4,2)$ at those larger sizes open.
+The numerator is the determinant of the two-player block. Positivity persists at the nearby strictly feasible routing. Its $G_{00}<1$ because row zero puts positive mass on more than one endpoint. Keeping $G$ fixed, the benefit $G_{10}+(1-G_{00})C_{10}(\phi)/C_{00}(\phi)$ therefore moves through $c$ with positive derivative. Opposite small angles give identical three-root data and opposite strict choices. When only one root per label is allowed on three labels every list already has length at most three. This proves both necessities for $(4,2)$.
+
+Adding isolated labels preserves these lower witnesses at every larger size: their independent fair replies contribute identical factors. For $n\ge4$ the argument gives necessity of at least $(4,2)$ and sufficiency of $(4,3)$ on $[e_r(p),2p/(1+p))$. The three-dimensional rotation classification uses a plane, and leaves sufficiency of $(4,2)$ at those larger sizes open.
 \end{proof}
 
 \begin{table}[H]
@@ -439,7 +486,7 @@ $e_r(p)\le c<2p/(1+p)$ & evidential & $(2,2)$ & $(4,2)$ at $n=3$ (written)\\
 $c\ge 2p/(1+p)$ & evidential & no data & no data\\
 \bottomrule
 \end{tabular}
-\caption{Exact budgets for the strict positive choice at a specified distinct pair under independent fair signs. In the expensive evidential interval, the written proof of Proposition~\ref{prop:expensive} gives the cutoff for $n=3$ and shows that $(4,2)$ is necessary for $n\ge4$. For $n\ge4$, Theorem~\ref{th:main} gives sufficiency of $(4,3)$ in Lean. What remains open is which total budgets $t\ge4$, if any, suffice at $r=2$.}\label{tab:prices}
+\caption{Lean results except where marked written. Exact budgets for the strict positive choice at a specified distinct pair under independent fair signs. In the expensive evidential interval, the written proof of Proposition~\ref{prop:expensive} gives the cutoff for $n=3$ and shows that $(4,2)$ is necessary for $n\ge4$. For $n\ge4$, Theorem~\ref{th:main} gives sufficiency of $(4,3)$ in Lean. What remains open is which total budgets $t\ge4$, if any, suffice at $r=2$.}\label{tab:prices}
 \end{table}
 
 \begin{proposition}[Hidden self-loops; Lean]\label{prop:loops}
@@ -453,7 +500,7 @@ Allow a raw matrix $W$ to have a positive diagonal, with the same row bound. Era
 
 At each fixed installation, an \emph{expected direct-call bound} $p$ means that each fresh invocation issues at most $p$ calls in expectation before it returns. The count includes only calls issued by that invocation itself. This is the stack library's \texttt{ExpectedBudget} condition.
 
-\begin{proposition}[Passive agreement at every installation, written proof for general $p$]\label{prop:adaptivecode}
+\begin{proposition}[Passive agreement at every installation; written for general $p$, Lean at $p=1/2$]\label{prop:adaptivecode}
 Under an expected direct-call bound $0<p<1$, terminating three-player programs with private reply-dependent state can agree on all passive root laws conditional on each installation and still require opposite strict commands under both rules.
 \end{proposition}
 \begin{proof}
@@ -475,7 +522,7 @@ Player $i$ returns positive with probability $a=1/2$ and otherwise its sign. Wit
 \end{proof}
 
 \begin{proposition}[One sign-dependent call; written proof]\label{prop:onecall}
-Suppose each player returns its installed sign with probability strictly greater than $1/2$. Its remaining branches may depend on this sign and return a constant or apply any unary Boolean function to one fresh reply from another player. Under an unknown full-support sign law, $(4,3)$ identifies the effective row coefficients. With a specified law it also identifies every constant-substitution value. On the class including independent fair populations the coefficient cutoff is sharp for $n\ge3$. At fallback probability $1/2$ even complete passive information may leave strict choices undetermined.
+Suppose each player returns its installed sign with probability strictly greater than $1/2$. Its remaining branches may depend on this sign and return a constant or apply any unary Boolean function to one fresh reply from another player. Under an unknown full-support sign law, $(4,3)$ identifies the effective row coefficients. With a specified full-support law it also identifies every constant-substitution value. On the class including independent fair populations the coefficient cutoff is sharp for $n\ge3$. At fallback probability $1/2$ even complete passive information may leave strict choices undetermined.
 \end{proposition}
 \begin{proof}
 For sign $\sigma=\pm1$, let row $i$ return $\sigma$ with probability greater than $1/2$. Otherwise it may return a constant or make one fresh call to another player and apply any unary Boolean function to the reply. The sign may select the call distribution and the function. At each installation the conditional means satisfy
@@ -484,7 +531,9 @@ For sign $\sigma=\pm1$, let row $i$ return $\sigma$ with probability greater tha
 \]
 The absolute row sum of each coefficient vector is below $1/2$, and $\operatorname{sign}(y_i)=S_i$. The fair triangle orientations at copying rate below $1/2$ already give the lower witness for this class.
 
-To recover the coefficients under an unknown law, multiply the two affine residuals for row $i$, one for each sign. This quadratic vanishes at every conditional mean. The proof of Theorem~\ref{th:vertices} still applies: in addition to $f$ and $fy_ky_l$ for $k\ne l$ one tests $fy_k$, which is observable in degree three. The matrix for the missing terms has diagonal one and off-diagonal entries $a_{ij}^+a_{ij}^-$ of absolute row sum below one. Each occupied rival vertex consequently satisfies one branch of every row. Choose these branches together; contraction gives a unique solution. The sign of the solution reads back the installation, so both systems have exactly the same point for each sign vector. At a fixed $S_i$, the other $n-1$ coordinates of these points visit every open orthant. They span the full affine space: any nonzero linear functional takes opposite signs on two of the orthants. Thus the affine response at $i$ is unique on each branch. For values under a known population one may now solve the replaced system at each installation and average.
+For a candidate row let $r_i^\sigma(y)=y_i-b_i^\sigma-\sum_{j\ne i}a_{ij}^\sigma y_j$ and $f=r_i^+r_i^-$. On the candidate cube $f=0$. Observable tests transfer $\E f$, $\E[fy_j]$ and $\E[fy_jy_k]$ for $j\ne k$ to the generating law, where all are zero. Multiply $f$ by the \emph{generating} residual product in each row $h$. The only unknown expectations in this expansion are $\xi_j=\E[fy_j^2]$; they satisfy $\xi_h+\sum_{j\ne h}a_{hj}^+a_{hj}^-\xi_j=0$ with the generating coefficients. Taking a maximum absolute entry gives $\xi=0$. Expansion of $f^2$ now gives $\E f^2=0$. Thus $r_i^+(y)r_i^-(y)=0$ at each occupied generating point, for every candidate row.
+
+Fix one such point $y$. Each candidate branch for sign $\sigma$ is an expected signed answer with a strict majority on $\sigma$ for \emph{any} vector of reply means in $[-1,1]^n$. Consequently a vanishing residual must have $\sigma=\operatorname{sign}(y_i)$. Select this branch in every row at the same point. The resulting system has coefficient row norm below $1/2$, so it has a unique solution at that sign installation; it already has $y$ as a solution. The generating law has full support, so this argument identifies the point for every installation. At a fixed $S_i$, the other $n-1$ coordinates of these points visit every open orthant. They span the full affine space: for any nonzero normal $v$, choose two orthants agreeing and disagreeing, respectively, with the signs of its nonzero coordinates. The values of $v^\mathsf T y_{-i}$ have opposite signs there, so the points cannot all lie in a hyperplane $v^\mathsf T y_{-i}=b$. Thus the affine response at $i$ is unique on each branch. For values under a specified full-support population one may now solve the replaced system at each installation and average.
 
 For the necessity of strict majority, take the following two programs. At the target, return its own sign with probability $1/2$ and the opposite constant otherwise. At fixed installation this is a fresh fair coin. On a branch of probability $0<q<1/2$ let the outcome player copy the target in one world and sample an independent fair constant in the other, returning its own sign off that branch. All passive lists agree at every installation. The two substitution benefits are $q$ and zero under both rules. Thus already at own-sign fallback $1/2$ no run budget suffices uniformly.
 \end{proof}
@@ -532,44 +581,151 @@ For all pairs and all mixed quartets let $\delta$ bound the maximum raw moment d
 \]
 For evidential gains add $2\delta$. \end{proposition}
 \begin{proof}
-Write $w_i=y_i^2$ on the stopping cube. Expanding $(y_i-Q_{i\cdot}y)^2=d_i^2$ yields $(I+Q^{\circ2})w$ as a linear combination of $1$ and $y_k y_l$ with $k\ne l$, of absolute coefficient sum at most $1+2p^2$ in each row; $Q^{\circ2}$ is the entrywise square. Its row norm is at most $p^2$. Thus $w_i$ has a squarefree quadratic predictor $g_i$ with coefficient sum at most $\Lambda_p$. For a second routing with predictor $g'_i$, the product $(y_i^2-g_i)(y_i^2-g'_i)$ vanishes on both cubes. All terms except $y_i^4$ use at most three repetitions. This bounds the missing raw moment error by $J_p\delta$, hence every scaled cumulant error by $(J_p+6)\delta/2$.
+Write $w_i=y_i^2$ and $s_i=\sum_jQ_{ij}$. On the stopping cube $(y_i-\sum_jQ_{ij}y_j)^2=d_i^2$, so
+\[
+ w_i+\sum_jQ_{ij}^2w_j
+ = d_i^2+2\sum_j Q_{ij}y_i y_j-2\sum_{j<k}Q_{ij}Q_{ik}y_jy_k.
+\]
+Every product on the right has distinct labels since $Q_{ii}=0$. The sum of absolute coefficients is at most $(1-s_i)^2+2s_i+s_i^2=1+2s_i^2$. The matrix of entrywise squares has maximum row sum at most $p^2$, so the Neumann series for $(I+Q^{\circ2})^{-1}$ has row norm at most $(1-p^2)^{-1}$. It follows that $w_i=g_i(y)$ on this cube for a polynomial in $1$ and distinct-label products whose absolute coefficient sum is at most $\Lambda_p$.
 
-Put $O=B^{-1}C$, $O^{-1}=C^{-1}B$. Multiplying the Gram discrepancy on the left by $B^{-1}$ and on the right by $C^{-\mathsf T}$ bounds each entry of $O^{-\mathsf T}-O$ by $\nu^2\delta$. Applying the same operation to the two fourth slices bounds each entry of $\operatorname{diag}(B_{i\cdot}^2)O^{-\mathsf T}-O\operatorname{diag}(C_{i\cdot}^2)$ by $\nu^2(J_p+6)\delta/2$. The two labelled column peaks in Proposition~\ref{prop:stability} give $|O_{hk}|\le \eta_O=\nu^2(1+(J_p+6)/2)\delta/\gamma$ for $h\ne k$. From $C=BO$ and the row sums of $B$, $|C_{ji}-B_{ji}O_{ii}|\le \eta_O$. Subtract $H_{ji}$ times the analogous diagonal relation and divide by $C_{ii}\ge1-p$. This design trades up to order $n^4$ lists for a decision constant independent of $n$.
+Use $g_i'$ for the second routing. The polynomial $(y_i^2-g_i)(y_i^2-g'_i)$ vanishes on each cube, with a different factor zero on each. Equating its two expectations expresses the discrepancy of the pure fourth moment in terms of observable discrepancies, with coefficient sum at most $2\Lambda_p+\Lambda_p^2=J_p$. The additional terms in a fourth cumulant are three products of pair moments. Each product changes by at most $2\delta$ since pair moments have absolute value at most one. Dividing by the absolute single-sign fourth cumulant $2$ gives the slice error $(J_p+6)\delta/2$.
+
+Set $O=B^{-1}C$. Left and right multiplication by $B^{-1}$ and $C^{-\mathsf T}$ costs at most $\nu^2$ in maximum entry magnitude: the sum of absolute coefficients for one entry is the product of two inverse row norms. Thus the Gram error bounds the entries of $O^{-\mathsf T}-O$ by $\nu^2\delta$. The slice error similarly bounds the entries of
+$\operatorname{diag}(B_{i\cdot}^2)O^{-\mathsf T}-O\operatorname{diag}(C_{i\cdot}^2)$ by $\nu^2(J_p+6)\delta/2$.
+Subtract $\operatorname{diag}(B_{i\cdot}^2)(O^{-\mathsf T}-O)$. The resulting $(h,k)$ entry is $(B_{ih}^2-C_{ik}^2)O_{hk}$. For $h\ne k$, one of $i=h,k$ gives a coefficient of magnitude at least $\gamma$ by the two column-peak inequalities in Proposition~\ref{prop:stability}. Hence $|O_{hk}|\le\eta_O=\nu^2(1+(J_p+6)/2)\delta/\gamma$ off the diagonal.
+
+Write $C_{ji}=B_{ji}O_{ii}+e_j$. Since $B$ has probability rows, the omitted terms satisfy $|e_j|\le\sum_{h\ne i}B_{jh}|O_{hi}|\le\eta_O$. Subtract $H_{ji}$ times the identity in row $i$. Using $B_{ji}=H_{ji}B_{ii}$ leaves $C_{ji}-H_{ji}C_{ii}=e_j-H_{ji}e_i$. Division by $C_{ii}\ge1-p$ bounds the hit error by $2\eta_O/(1-p)$. For the evidential benefit $(1-G_{ii})H_{ji}+G_{ij}$ the two Gram entries add at most $2\delta$. The constants use only the row budget.
 \end{proof}
 
-\begin{proposition}[Sampling barriers; written proof]\label{prop:sampling}
-Fix $n\ge2$, distinct labels $i\ne j$, $0<c<p<1$, independent fair signs and $0<\alpha\le1/4$. At the size-specific identifying budgets, deciding either rule at this pair, with absolute gain at least $\epsilon$ and error at most $\alpha$, takes $\Theta_{n,p,c}(\epsilon^{-2}\log(1/\alpha))$ episodes as $\epsilon\downarrow0$. For $n\ge5$ at $(4,3)$ the cost at price $c=3/8$ and fixed causal margin $1/8$ can grow as $\Omega((1-p)^{-8}\log(1/\alpha))$. With arbitrary unknown full-support sign laws there is no uniform finite bound even for fixed $p$ and fixed causal margin.
+\begin{proposition}[Passive sampling barriers; written proof]\label{prop:sampling}
+Fix $n\ge2$, distinct labels $i\ne j$, $0<c<p<1$, independent fair signs and $0<\alpha\le1/4$. At the size-specific identifying budgets, deciding either rule at this pair, with absolute gain at least $\epsilon$ and error at most $\alpha$, takes $\Theta_{n,p,c}(\epsilon^{-2}\log(1/\alpha))$ episodes as $\epsilon\downarrow0$. For $n\ge5$ at $(4,3)$, taking $p\ge1/2$ and letting $p\uparrow1$, the cost at price $c=3/8$ and fixed causal margin $1/8$ can grow as $\Omega((1-p)^{-8}\log(1/\alpha))$. With arbitrary unknown full-support sign laws there is no uniform finite bound even for fixed $p$ and fixed causal margin.
 \end{proposition}
 \begin{proof}
-For $n\ge3$ the upper rate follows from Proposition~\ref{prop:stability}. For $n=2$, the square root in Lemma~\ref{lem:two} has denominator bounded away from zero: $u-v=2B_{00}(1-H_{10})\ge2(1-p)^2$. Its reconstruction and the command thresholds are Lipschitz on the compact model at fixed $p$. For necessity take a single edge $j\to i$ of weight $c\pm\epsilon$. Both benefits equal this weight. Revealing four independent Bernoulli edge coins per episode dominates even adaptive observation. For Bernoulli parameters $x=c+\epsilon$ and $y=c-\epsilon$, $\log v\le v-1$ gives $D(x\Vert y)\le (x-y)^2/[y(1-y)]$. Four coins therefore cost $O_c(\epsilon^2)$ in relative entropy. The installation and all further randomness can be supplied by the same conditional kernel in both experiments. A reported decision with both errors at most $\alpha$ has relative entropy at least $(1-2\alpha)\log((1-\alpha)/\alpha)$. The chain rule and data processing give the lower bound.
+For $n\ge3$ the upper rate follows from Proposition~\ref{prop:stability}. For $n=2$, the square root in Lemma~\ref{lem:two} has denominator bounded away from zero: $u-v=2B_{00}(1-H_{10})\ge2(1-p)^2$. Its reconstruction and the command thresholds are Lipschitz on the compact model at fixed $p$. For necessity take a single edge $j\to i$ of weight $c\pm\epsilon$. Both benefits equal this weight. Revealing four independent Bernoulli edge coins per episode dominates even adaptive observation. For Bernoulli parameters $x=c+\epsilon$ and $y=c-\epsilon$, $\log v\le v-1$ gives $D(x\Vert y)\le (x-y)^2/[y(1-y)]$. Four coins therefore cost $O_c(\epsilon^2)$ in relative entropy. The installation and all further randomness can be supplied by the same conditional kernel in both experiments. A test using $N$ independent resets therefore has transcript relative entropy at most $4N D(x\Vert y)$, also for history-dependent designs: conditional on each history the experiment can be simulated from four fresh edge coins and common auxiliary randomness. Under the two hypotheses its output event has probabilities at least $1-\alpha$ and at most $\alpha$. Data processing to that event gives a binary relative entropy of at least $(1-2\alpha)\log((1-\alpha)/\alpha)$. For $\alpha\le1/4$ this is bounded below by a positive constant times $\log(1/\alpha)$. Comparison with the upper bound $O_c(N\epsilon^2)$ gives the sample lower bound.
 
-For the row-budget dependence, add two immediately stopping anchors to the triangle of rate $a=1/2$. Each transient row sends $(p-a)/2$ to each anchor. Its conditional mean is the sum of $(1-u)(S_3+S_4)/2$ and $u$ times its original triangle mean, where $u=(1-p)/(1-a)$. Conditioning on the anchors, the two orientations agree through degree three. Expand each answer factor $(1+x_\ell Y_{i_\ell})/2$ conditional on the anchors. Any term using at most three transient triangle means cancels. Hence a nonzero leaf gap requires four transient queries and has magnitude at most $2u^4/16$, using the bound one on each signed product. On the event of opposite anchor signs (probability $1/2$), each bit in such a leaf has conditional probability at least $(1-u)/2\ge1/4$ when $u\le1/2$. Its unconditional mass in either world is at least $(1/2)(1/4)^4=1/512$. For a deterministic adaptive tree each leaf still specifies a fixed list and answer string. Summing squared gaps divided by the leaf masses over at most sixteen leaves bounds the episode chi-squared divergence, and hence its relative entropy, by $O(u^8)$. The bound is uniform after conditioning on any history and private seed. The entropy chain rule therefore charges at most $O(u^8)$ per reset. First entry between transient labels is unaffected by escape to an anchor: the two benefits remain $1/4$ and $1/2$ at price $3/8$. The same testing argument applies.
+For the row-budget dependence, add two immediately stopping anchors to the triangle of rate $a=1/2$. Each transient row sends $(p-a)/2$ to each anchor. Its conditional mean is the sum of $(1-u)(S_3+S_4)/2$ and $u$ times its original triangle mean, where $u=(1-p)/(1-a)$. Conditioning on the anchors, the two orientations agree through degree three. Expand each answer factor $(1+x_\ell Y_{i_\ell})/2$ conditional on the anchors. Any term using at most three transient triangle means cancels. Hence a nonzero leaf gap requires four transient queries and has magnitude at most $2u^4/16$, using the bound one on each signed product. On the event of opposite anchor signs (probability $1/2$), each bit in such a leaf has conditional probability at least $(1-u)/2\ge1/4$ when $u\le1/2$. Its unconditional mass in either world is at least $(1/2)(1/4)^4=1/512$. For a deterministic adaptive tree each leaf still specifies a fixed list and answer string. Writing $P_\ell,Q_\ell$ for the two probabilities of leaf $\ell$, relative entropy is at most $\sum_{\ell:Q_\ell>0}(P_\ell-Q_\ell)^2/Q_\ell$ by $\log z\le z-1$. Only the leaves just bounded can contribute. There are at most $2^4$, so the sum is at most $16\cdot512(2u^4/16)^2$ for $p$ sufficiently near one. The bound is uniform after conditioning on any history and private seed. The entropy chain rule therefore charges at most $O(u^8)$ per reset. First entry between transient labels is unaffected by escape to an anchor: the two benefits remain $1/4$ and $1/2$ at price $3/8$. The binary test must again transmit order $\log(1/\alpha)$ relative entropy. With $u=2(1-p)$ this requires order $(1-p)^{-8}\log(1/\alpha)$ resets.
 
 Finally, install all positive signs with probability $1-\rho$, and independent fair signs otherwise. This law has full support. Lean proves each single-list probability difference is multiplied by $\rho$. With probability $(1-\rho)^{s_1}$ all $s_1$ episodes come from the common component. Coupling gives maximum error at least $(1-\rho)^{s_1}/2$ even with unlimited runs in each episode. Let $\rho$ tend to zero. Conversely, at fixed $n,p$ and fixed positive margin, a common positive lower bound on every single-defect mass restores uniform finite sampling: the two closed sets of routing--population pairs with gains on opposite sides of the margin are compact. Their finite capped cell-law images are compact and disjoint by Theorem~\ref{th:vertices}, hence at positive distance. Uniform cell-frequency estimation separates them.
 \end{proof}
 
+\section{When the observer can substitute constants}\label{sec:substitution}
+
+What can a controller learn by running the very program change it is pricing? Keep the loopless nonnegative routings on $n\ge2$ labeled players, with row sums at most $0<p<1$. A design $\mathcal J$ lists the sets of programs the observer can replace. In each episode the observer may run passively, or choose one $J\in\mathcal J$ and assign a constant sign to each member. Every invocation of a replaced player returns its assigned sign. The other programs keep their original code and installation. Each fixed list shares one installation and spends the same budgets $(t,r)$ as in Section~\ref{sec:experiment}. Across constant assignments, the unforced signs come from the same installation law. The command result below allows that law to be unknown and to differ between networks.
+
+Write $Q^J$ for $Q$ with rows $J$ zeroed and $B^J$ for its stopping channel. Compiling $Q^J$ after overwriting the signs on $J$ gives the substituted stack profile, including on recursive calls. Thus the observable probabilities are precisely the root-list laws of this cut routing with the specified constants. For $k\in J$ let $A^J_{ik}=B^J_{ik}$, the probability of first entering $J$ at $k$ from root $i$. For fair independent installations the mean at $i$ after assigning signs $c_k$ is $\sum_{k\in J} A^J_{ik}c_k$. Flipping one constant recovers its coefficient.
+
+The ordered-pair condition for interventions in cyclic linear systems is due to Hyttinen, Eberhardt and Hoyer \cite[Theorem~15]{heh}. In our notation a cut covers $(k,i)$ if it forces $i$ and leaves $k$ free. Complete coverage means coverage of every ordered pair of different labels. For one-root contrasts in cut $J$, the all-minus assignment and the $|J|$ assignments with a single flip suffice, collecting the relevant root marginals at each assignment.
+
+\paragraph{Singleton observation (Lean).} Substituting $i$ alone gives each causal level from one root at $j$ under any installation law.
+
+\begin{theorem}[Incoming coverage; Lean upper bound, written lower bound]\label{act:choice}
+Let $i\ne j$ and $0<c<p$. If every other caller is covered into $i$, one-root experiments determine the causal gain at every price. With zero runs the specified interior-price choice can reverse.
+\end{theorem}
+\begin{proof}
+For a singleton cut, success is exactly the positive-return probability of the modified program. The law of the unforced programs' installation is the same in both arms. Their difference is $H_{ji}$ before cost: at first entry the answer changes from negative to positive, while paths avoiding $i$ keep their answer. Thus a one-root law per assignment can price the command even on four or more players where the routing cutoff with this one singleton is $(4,3)$ under independent fair signs.
+
+For general cuts, comparing two assignments that differ only at $h$ gives $A^J_{kh}$ as the difference in positive-answer probabilities, for every installation law. For each $k\ne i$, choose a covering cut $J$ containing $i$ and omitting $k$. Then
+\[
+ H_{ki}=\sum_{h\in J} A^J_{kh}H_{hi},\qquad H_{ii}=1 .
+\]
+The row of coefficients has sum at most $p$. Two fits to the observations have maximum hit-column discrepancy at most $p$ times itself, so the column is unique. With no runs, compare immediate stops with a single call $j\to i$ at rate $p$.
+\end{proof}
+
+\begin{proposition}[Missing incoming coverage; written converse]\label{prop:incoming}
+If some caller is uncovered into $i$, then even all finite passive and substituted lists may leave opposite strict causal choices at $i,j$ for each $0<c<p$. The witness uses the law assigning one common fair sign to all players. With independent fair signs it preserves all one-root laws. Unknown full-support laws, by contrast, identify the routing passively at $(4,3)$ by Theorem~\ref{th:vertices}.
+\end{proposition}
+\begin{proof}
+For necessity with incomplete coverage, let $(x,i)$ be missing. Keep $i$ an immediate return. Change just row $x$ from immediate return to a call to $i$ at rate $p$. If $x=j$ this changes $H_{ji}$ from zero to $p$. Otherwise give $j$ a call to $x$ at rate $\beta=(p-c)/2$ and a call to $i$ at rate $c-\epsilon$, where $0<\epsilon<\min(c,p\beta)$. Its row has slack and its hit probability crosses $c$. Leave all other rows empty. Install a single common fair sign. Whenever $x$ is forced, the differing row disappears. Whenever $x$ is free, $i$ is free as well, so both programs at $x$ return the same sign at every installation. This preserves all root-list laws under every available assignment. With independent fair signs the same construction still preserves all \emph{one-root} laws: a free $x$ and its free target have mean zero, including in the expression for the mean at $j$. Thus incoming coverage is also exactly what permits a one-root causal decision in the fair model.
+\end{proof}
+
+\begin{theorem}[Proposal-conditioned choices with unknown laws; Lean]\label{act:proposals}
+Under complete coverage, for $i\ne j$ and $0<c<p$, the proposal-conditioned choice has sharp budget $(2,1)$ when both proposals have positive mass in each candidate. The upper bound recovers both levels. Below the cutoff the two laws can have full support, with the same routing and every cut available.
+\end{theorem}
+\begin{proof}
+For the conditioned upper bound, full coverage determines $Q$ by the preceding hit-column argument and Proposition~\ref{prop:converse}. Let $M=\E[YY^\mathsf T]$ for the fitted law, which may differ between the candidates. Passive singles give $\E Y$ and distinct-root pairs give $M_{kl}$ for $k\ne l$. Since $((I-Q)Y)_k=d_k S_k$, the diagonal of $(I-Q)M(I-Q)^\mathsf T$ is $d_k^2$ regardless of the population. For two fits the differences $v_k$ of their missing diagonals satisfy
+\[
+ v_k+\sum_{\ell\ne k}Q_{k\ell}^2 v_\ell=0 .
+\]
+The off-diagonal coefficient sum is at most $p^2<1$, hence $v=0$. All pair probabilities now agree, including two proposals at $i$. The conditioned value averages the first-entry success formula weighted by the proposal probability, divided by the marginal probability of that proposal. Its numerator is quadratic in $Y_i,Y_j$ and its denominator is given by a singleton. These moments therefore determine both command levels.
+
+For sharpness take $Q=0$. Compare independent fair signs with the mixture assigning weight $\rho=(1+c)/2$ to one shared fair sign and $1-\rho$ to independent fair signs. Both laws have full support. A free single root is fair under every substitution; a forced root returns its assigned bit. A proposal at $i$ selects the corresponding stratum at $j$: the difference in conditional success probabilities is zero in the independent law and $\rho$ in the mixture. Deducting $c$ gives opposite strict choices. If the repeat cap is zero only empty lists are available.
+\end{proof}
+
+\begin{proposition}[A specified change with only one direction covered; written proof]\label{prop:partialChoice}
+Suppose every caller other than the command player $i$ is covered into $i$. Under unknown installation laws, $(2,2)$ suffices for the proposal-conditioned choice at $i,j$, assuming positive probability for both proposals. If no experiment forces the outcome $j$ while leaving $i$ free, $(2,2)$ is sharp at every $0<c<p$, even for full-support laws with fair individual marginals. In particular, replacing only the command player gives sharp decision budgets $(1,1)$ and $(2,2)$ for the two rules in every size $n\ge2$.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{act:choice} recovers $H_{ji}$. Passive singles and pairs at $i,j$, including repeats, give the numerator and denominator of each conditioned value by the first-entry formula of Section~\ref{sec:experiment}.
+
+For the lower bound, let $j$ call $i$ at rate $h=c/2$ and $i$ call $j$ at rate $a$. All other players stop and have independent fair signs. Give $S_i,S_j$ fair marginals and correlation $\rho\in(-1,1)$, assigning each pair $(s_i,s_j)$ mass $(1+\rho s_i s_j)/4$. Write $v=(1-a)/(1-ah)$, so $Y_i=vS_i+(1-v)S_j$ and $Y_j=hY_i+(1-h)S_j$. The marginal signed means vanish. Let $M=\E[Y_iY_j]$ and let $e$ be the proposal-conditioned benefit before price. Weighting success by the fair proposal as in Section~\ref{sec:decision} gives $e=M+h(1-\E[Y_i^2])$. Expanding yields
+\[
+ 1-M=v[1-h+2h(1-v)](1-\rho),\qquad
+ 1-e=(1-h)v(1-\rho).
+\]
+At $a=0$, $e=c$ gives $\rho=(c-h)/(1-h)\in(0,1)$. Choose a sufficiently small interior rate $a_0$ and choose $\rho$ by the second identity so that $e=c$ there. Fix the resulting $M<1$. For nearby $a$, the first identity determines $\rho$ continuously in $(-1,1)$. Then
+\[
+ e=1-\frac{(1-M)(1-h)}{1-h+2h(1-v)} .
+\]
+As $a$ increases, $v$ strictly decreases and $e$ strictly increases. Rates on either side of $a_0$ therefore straddle the prescribed price, with both rates below $p$.
+
+When the pair is free, the fair marginals and the common $M$ determine its entire distinct-root law. When only $i$ is forced, $j$ has signed mean $h$ times the assigned bit. When both are forced their answers are fixed. These exhaust the possibilities under the missing reverse coverage; extra labels supply identical independent factors. Thus all lists without a repeat, of any length, agree under every permitted assignment.
+\end{proof}
+
+
+\begin{proposition}[One root at a prescribed fair-sign decision; written proof]\label{prop:oneChoice}
+Fix independent fair signs, $i\ne j$ and $0<c<p$. One-root laws decide the causal choice exactly when every other caller is covered into $i$. They decide the proposal-conditioned choice exactly when every ordered pair of distinct labels is covered.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{act:choice} and Proposition~\ref{prop:incoming} give the causal assertion. Complete coverage gives every entry column and hence $Q$ by Proposition~\ref{prop:converse}. The known sign law then supplies the conditioned gain. For necessity take any uncovered pair $(x,y)$. Change only the weight of $x\to y$ from zero to $a$ in the following networks. Each unlisted edge has weight zero. If $x$ is forced, that row drops out. If $x$ is free, $y$ is free and stops immediately, so its unconditional mean is zero, as is the mean of the fair fallback it replaces at $x$. The original vector of means still solves the cut equations; contraction gives equality of all one-root laws at every assignment.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule Position of $i,j$ & Fixed edges (weight in parentheses) & Benefit\\\midrule
+Both outside $\{x,y\}$ & $i\to y\,(u),\ j\to i\,(h),\ j\to x\,(u)$ & $h+u^2a$\\
+$i=x$, $j$ outside & $j\to i\,(h),\ j\to y\,(u)$ & $h+ua$\\
+$i=y$, $j$ outside & $j\to i\,(h),\ j\to x\,(u)$ & $h+ua$\\
+$j=x$, $i$ outside & $j\to i\,(h),\ i\to y\,(u)$ & $h+ua$\\
+$j=y$, $i$ outside & $i\to j\,(h),\ i\to x\,(u)$ & $h+ua$\\
+$\{i,j\}=\{x,y\}$ & None & $a$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To compute the last column, let $K=B_{j\cdot}-H_{ji}B_{i\cdot}$ count endpoints reached from $j$ without visiting $i$. The benefit is $H_{ji}+\langle B_{i\cdot},K\rangle$. In the first row the direct entry has mass $h$ and the overlap at $y$ has masses $u$ and $ua$. In rows two and four the overlap at $y$ adds $ua$ to direct entry $h$. In row three both paths enter $i$, giving $h+ua$ with zero overlap. In row five the outcome stops at $y$ and $B_{iy}=h+ua$. For the last row the unique edge gives benefit $a$ in either direction. In each of the first five cases choose small positive $u,a$ and set $h$ to $c$ minus half the displayed increment. Since $0<c<p$, all row sums are at most $p$ and the two benefits straddle $c$. In the last case take $a=p$.
+\end{proof}
+
+\begin{proposition}[Sampling the causal choice under a singleton substitution; written proof]
+Suppose $\{i\}$ is available and $|H_{ji}-c|\ge\epsilon>0$. For any fixed installation law, $N\ge 2\epsilon^{-2}\log(4/\alpha)$ independent episodes per assignment suffice to choose the correct strict side with error at most $\alpha$, for $0<\alpha<1$.
+\end{proposition}
+\begin{proof}
+Force $i$ first in one arm and then in the other, and collect one success bit at $j$ per independent reset. The difference of the two sample means estimates $H_{ji}$ by Theorem~\ref{act:choice}. Hoeffding's inequality \cite{hoeffding} bounds the probability that either arm errs by at least $\epsilon/2$ by $4\exp(-N\epsilon^2/2)$. On its complement the estimated gain has the correct sign.
+\end{proof}
+
+\paragraph{Remark on twin players (written consequences).}
+With independent fair signs and full pair coverage, one root identifies $Q$ and both rules' values, since the population is known. Call players twins if they occur in exactly the same cuts. If command and outcome belong to a common twin class of size at least three, their specified choices both have the passive cutoff $(4,3)$ at each interior price. Place the strict triangle witness of Theorem~\ref{th:code} on those labels and a third twin; every cut erases the triangle or leaves it untouched. If the largest class has size two and the command and outcome are twins, the corresponding cutoff for both choices is $(2,2)$. Embed the passive two-player witnesses of Section~\ref{sec:decision} on that pair, with every other vertex isolated. All additional roots contribute identical factors. The companion routing bounds \cite{compB} give sufficiency in both cases. They also price changes at players that cannot be tested individually. The higher-root cutoffs for a specified proposal-conditioned choice under arbitrary partial coverage remain open.
+
 \section{Related work}\label{sec:related}
 
-For any fixed list the answer law is a mixture of product Bernoulli distributions, the learning problem studied on discrete domains by Feldman, O'Donnell and Servedio \cite{feldman}. Repeated Bernoulli observations reveal bounded-degree moments of a distribution of biases, including mixed moments for several coordinates \cite{tian}. Here each repeat buys one degree at its own label. Gordon, Mazaheri, Rabani and Schulman recover mixtures of product distributions from multilinear moments under separation hypotheses \cite{gordon}. Here symmetric routings and isolated vertices are included, and one labelled coordinate can be observed repeatedly. Three-view latent-class results use Kruskal's rank criterion \cite{kruskal,allman}. A fixed list of four named binary probes splits into three nonempty blocks of sizes $2,1,1$. Their Kruskal ranks sum to at most $4+2+2=8$, below the sufficient $2J_0+2$ for $J_0=2^n$ latent installations. Our construction pools differently labelled lists and uses the known sign law.
+For any fixed list the answer law is a mixture of product Bernoulli distributions, the learning problem studied on discrete domains by Feldman, O'Donnell and Servedio \cite{feldman}. Repeated Bernoulli observations reveal bounded-degree moments of a distribution of biases, including mixed moments for several coordinates \cite{tian}. Here each repeat buys one degree at its own label. Gordon, Mazaheri, Rabani and Schulman recover mixtures of product distributions from multilinear moments under separation hypotheses \cite{gordon}. Here symmetric routings and isolated vertices are included, and one labeled coordinate can be observed repeatedly. Three-view latent-class results use Kruskal's rank criterion \cite{kruskal,allman}. A fixed list of four named binary probes splits into three nonempty blocks of sizes $2,1,1$. Their Kruskal ranks sum to at most $4+2+2=8$, below the sufficient $2J_0+2$ for $J_0=2^n$ latent installations. Our construction pools differently labeled lists and uses the known sign law.
 
 Randomizing the label of each probe also gives a mixture of repeated samples from one component \cite{rabani,vandermeulen}. Under a fixed full-support label distribution $w$, component $s$ assigns $(i,x)$ mass $w_i(1+x(Bs)_i)/2$. On any square face of the sign cube, the two pairs of opposite corners have equal sums of component vectors. Hence their Kruskal rank $\kappa$ is at most three. The grouped-sample criterion $2J_0-1\le(\kappa-1)t$ \cite[Theorem~4.1]{saitenmacher} cannot certify $t=4$ even at $n=3$. Failure of that sufficient condition gives no lower bound for this structured family. The two admissible triangles supply one. Cui and Xu \cite{cui} show how varying an unknown latent distribution along with the model parameters can preserve the observed law. Theorem~\ref{th:vertices} permits both the latent distribution and the routing to vary. It characterizes exactly when this preserves the routing data. Binary ICA under source nonstationarity uses changes of distribution across segments \cite{hyttinen}. Our independent resets all have the same law. For two observable labels, sparse moment recovery reconstructs a finite population from noisy moments without a separation assumption \cite{fan}. Here the estimand is one entry slope. Proposition~\ref{prop:expLower} exhibits positive masses at moving atoms of two admissible routings for which that slope changes and all low-degree moments coincide.
 
-Frieze, Jerrum and Kannan learn a linear transformation from fourth moments of directly observed transformed samples \cite{frieze}. Here each latent mean is itself hidden behind a Bernoulli draw. The slices in Lemma~\ref{lem:slices} are related to joint diagonalization of fourth-cumulant matrices \cite{cardoso}. A coordinate repetition cap determines which slices we can measure. Whitening and tensor decomposition recover latent parameters under full moment information \cite{anandkumar}. Classical independent component analysis identifies a mixing matrix up to the familiar source ambiguities \cite{comon}. LiNGAM fixes scale by normalizing the inverse mixing matrix and uses acyclicity to order the equations \cite{shimizu}. Here each labelled column peaks at its own source. In cyclic linear non-Gaussian causal models, distinct orientations can fit the observations, with additional stability results for certain structures \cite{lacerda}. We see a binary observation of each latent mean and may have no measurement of any pure fourth diagonal. Van Eeghem and coauthors couple second- and fourth-order information using incomplete tensors in blind system identification \cite{eeghem}. Ribot, Seigal and Zwiernik use zero patterns of latent cumulants to identify mixing transformations \cite{ribot}. A repetition cap withholds an observed tensor entry whose value may be nonzero. Schramm and Weitz complete low-rank symmetric tensors from multilinear entries \cite{schramm}. Our permitted quartets also include repeated indices, and the cumulant has $n$ source terms despite the $2^n$ mixture classes. Its missing diagonal follows from the contraction, and the stopping equation fixes the names of the recovered columns.
+Frieze, Jerrum and Kannan learn a linear transformation from fourth moments of directly observed transformed samples \cite{frieze}. Here each latent mean is itself hidden behind a Bernoulli draw. The slices in Lemma~\ref{lem:slices} are related to joint diagonalization of fourth-cumulant matrices \cite{cardoso}. A coordinate repetition cap determines which slices we can measure. Whitening and tensor decomposition recover latent parameters under full moment information \cite{anandkumar}. Classical independent component analysis identifies a mixing matrix up to the familiar source ambiguities \cite{comon}. LiNGAM fixes scale by normalizing the inverse mixing matrix and uses acyclicity to order the equations \cite{shimizu}. Here each labeled column peaks at its own source. In cyclic linear non-Gaussian causal models, distinct orientations can fit the observations, with additional stability results for certain structures \cite{lacerda}. We see a binary observation of each latent mean and may have no measurement of any pure fourth diagonal. Van Eeghem and coauthors couple second- and fourth-order information using incomplete tensors in blind system identification \cite{eeghem}. Ribot, Seigal and Zwiernik use zero patterns of latent cumulants to identify mixing transformations \cite{ribot}. A repetition cap withholds an observed tensor entry whose value may be nonzero. Schramm and Weitz complete low-rank symmetric tensors from multilinear entries \cite{schramm}. Our permitted quartets also include repeated indices, and the cumulant has $n$ source terms despite the $2^n$ mixture classes. Its missing diagonal follows from the contraction, and the stopping equation fixes the names of the recovered columns.
 
 Lossy population recovery starts with a known channel and an unknown population of strings \cite{wigderson,moitra,polyanskiy}. With independent coordinate retention of positive probability, even a full string survives with positive probability. Here the channel is unknown. Theorem~\ref{th:main} fixes the population and Theorem~\ref{th:vertices} allows it to vary. The two triangles have exactly equal laws under the capped channel experiments.
 
 The same linear operator occurs in Friedkin--Johnsen opinion dynamics \cite{fj}. Write $Q=\Lambda P$ with row-stochastic $P$ and $\Lambda_{ii}=\sum_j Q_{ij}$ (arbitrary $P_i$ on zero rows). The equilibrium of $y=\Lambda Py+(I-\Lambda)s$ is $y=(I-\Lambda P)^{-1}(I-\Lambda)s=Bs$. The observer here sees only a binary root return under a hidden $s$. Yildiz and coauthors study first and second moments of binary voter dynamics with stubborn agents \cite{yildiz}. Huang, Li and Chen's voter model with innate opinions has the same single-walk mechanism of copying or stopping at an innate bit \cite{huang}. Their stationary opinion correlations involve coalescing walks. Our roots use independent walks conditional on the common signs, which gives the product in \eqref{eq:moment}. Wai, Scaglione and Leshem inject stubborn agents with known opinions to infer influence \cite{wai}. Fish, Huang and Reyzin reconstruct networks under edge- and vertex-based models of voting \cite{fish}. Ravazzi and coauthors estimate an influence matrix from partial observations of evolving opinions \cite{ravazzi}. Our observer has terminal bits from fresh executions under hidden, independently reset installations.
 
-Pearl's identification question asks whether observationally equivalent causal models must agree on a specified intervention \cite{pearl}. Graph-based identification and do-calculus can answer this for recursive semi-Markovian models given a causal graph and an observational distribution \cite{shpitser}. For cyclic structural causal models, solvability after intervention must itself be checked \cite{bongers}. The bound on every row sum gives contraction also after replacing any subset of rows by constants. Our comparison has the same quantifier over compatible models, but the graph and routing weights are unknown, calls may be cyclic, and observations are replicated terminal bits. The intervention replaces code at all future invocations. Bernoulli factories compute functions of a coin bias from fresh tosses \cite{nacu}. The adaptive witnesses realize response functions that agree at every attained baseline bias and separate at the forced inputs. Theorem~\ref{th:code} gives the exact budgets at a prescribed interior price.
+End-to-end network tomography infers internal network characteristics from observations at its endpoints \cite{castro}. Our probes observe signed returns and the estimand is the payoff of replacing code. Shpitser and Pearl study intervention outcomes conditional on the treatment naturally received \cite{ett}. Here the natural variable is a fresh baseline proposal: each assigned command is evaluated in its own proposal stratum at the same installation. Pearl's identification question asks whether observationally equivalent causal models must agree on a specified intervention \cite{pearl}. Graph-based identification and do-calculus can answer this for recursive semi-Markovian models given a causal graph and an observational distribution \cite{shpitser}. For cyclic structural causal models, solvability after intervention must itself be checked \cite{bongers}. The bound on every row sum gives contraction also after replacing any subset of rows by constants. Our comparison has the same quantifier over compatible models, but the graph and routing weights are unknown, calls may be cyclic, and observations are replicated terminal bits. The intervention replaces code at all future invocations. Bernoulli factories compute functions of a coin bias from fresh tosses \cite{nacu}. The adaptive witnesses realize response functions that agree at every attained baseline bias and separate at the forced inputs. Theorem~\ref{th:code} gives the exact budgets at a prescribed interior price.
 
 \section{Conclusion and formal scope}
 Four root runs identify a loopless copy network on three or more labels when three runs may share a label. Repeated-label slices suffice even for pricing a particular off-diagonal change at an interior cost. Unlimited episodes cannot compensate for either missing budget. A caller that can branch on a reply and query again can preserve the entire passive law while reversing the preferred substitution.
 
+Substitution changes the cost of a decision. Forcing the command alone supplies a uniform causal test even for unknown populations. A proposal-conditioned choice depends on the population as well as the routing and can require two roots even when one identifies the whole routing.
+
 \paragraph{Formal scope.}
-Version \texttt{v1.0.0} of the policy-identification library uses Lean 4.36.0. Its 110 audited declarations depend only on propositional extensionality, classical choice and quotient soundness. The audit covers the real- and rational-weight cutoffs for all $n\ge2$, the reduced design, the triangle parity and quartet gap, the decision inequalities, self-loop normalization and its exact interval of compatible weights, infinite resets and the adaptive witnesses at prices $7/64$ and $3/16$. The audit also covers occupied vertices, single-defect recovery, the common-bias cutoff, the edge and zero-price classifications, the sharp evidential ceiling, and the two-root command-value theorem. It includes the moment-only upper bound, prescribed-price joint reversals, common-bias gain invariance and both bounds on excitation size for $p<1/2$. The worst-budget necessity of $n$ installations and the $2^{n-2}$ two-label lower bound have written proofs. Proposition~\ref{prop:expensive} is a written classification of the three-player fibers. The adaptive observer is a mathematical consumer of the interpreter's root law. The underlying Lean bind expressions agree for every seed measure by pointwise equality; the sampling interpretation uses the assumptions of Theorem~\ref{th:episodes}. Appendix~\ref{app:audit} maps results to declarations. Source: \url{https://github.com/abenenson/policy-identification}.
+Version \texttt{v1.1.0} of the policy-identification library uses Lean 4.36.0. Its 189 audited declarations depend only on propositional extensionality, classical choice and quotient soundness. The audit covers the real- and rational-weight cutoffs for all $n\ge2$, the reduced design, the triangle parity and quartet gap, the decision inequalities, self-loop normalization and its exact interval of compatible weights, infinite resets and the adaptive witnesses at prices $7/64$ and $3/16$. The audit also covers occupied vertices, single-defect recovery, the common-bias cutoff, the edge and zero-price classifications, the sharp evidential ceiling, and the two-root command-value theorem. It includes the moment-only upper bound, prescribed-price joint reversals, common-bias gain invariance and both bounds on excitation size for $p<1/2$. Section~\ref{sec:substitution} formalizes the singleton causal value, the incoming-coverage gain and the sharp proposal-choice cutoff under complete coverage. The missing-coverage converses, partial-design decision results and singleton sampling bound have written proofs. The companion paper indexes the routing design results \cite{compB}. The worst-budget necessity of $n$ installations and the $2^{n-2}$ two-label lower bound have written proofs. Proposition~\ref{prop:expensive} is a written classification of the three-player fibers. The adaptive observer is a mathematical consumer of the interpreter's root law. The underlying Lean bind expressions agree for every seed measure by pointwise equality; the sampling interpretation uses the assumptions of Theorem~\ref{th:episodes}. Appendix~\ref{app:audit} maps results to declarations. Source: \url{https://github.com/abenenson/policy-identification}.
 
-The finite-sample bound, the general-parameter adaptive witness and the following source-law comparisons are written deductions. Four-wise independent fair signs give the same moment identities used by the upper bound. For a class allowing all such laws the independent witness gives the lower bound. With one common fair sign every passive answer equals it. If the installation is revealed, one root per installation at $i$ already gives $B_{ih}=\E[X_1 S_h\mid L=(i)]$. Timing and interventions during observation likewise change the experiment.
-
+The finite-sample bound, the general-parameter adaptive witness and the following source-law comparisons are written deductions. Four-wise independent fair signs give the same moment identities used by the upper bound. For a class allowing all such laws the independent witness gives the lower bound. With one common fair sign every passive answer equals it. With a revealed installation and fixed root $i$, the observable $\E[X_1 S_h\mid L=(i)]$ is $(B\,\E[SS^\mathsf T])_{ih}$ by conditioning on $S$. It equals $B_{ih}$ for independent fair signs. With one common sign every entry of the observable matrix is one. Section~\ref{sec:substitution} treats constant substitutions before the root list. Observable timing would give additional data.
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2pt plus 1pt minus 1pt}
 \raggedright
@@ -586,6 +742,8 @@ Identifiability of parameters in latent structure models with many observed vari
 \emph{program-equilibrium}. Lean library (2026), \href{https://github.com/abenenson/program-equilibrium/tree/v1.0.0}{\texttt{v1.0.0}}.
 \url{https://github.com/abenenson/program-equilibrium}.
 
+\bibitem{compB} A.~Benenson. \href{https://github.com/abenenson/policy-identification/blob/main/paper/substitution-designs.pdf}{Substitution designs for identifying a copy network}. Companion paper (2026).
+
 \bibitem{bongers} S.~Bongers, P.~Forr\'e, J.~Peters and J.~M. Mooij.
 Foundations of structural causal models with cycles and latent variables.
 \emph{Annals of Statistics} 49(5) (2021), 2885--2915.
@@ -595,6 +753,8 @@ Foundations of structural causal models with cycles and latent variables.
 Blind beamforming for non-Gaussian signals.
 \emph{IEE Proceedings F} 140(6) (1993), 362--370.
 \href{https://doi.org/10.1049/ip-f-2.1993.0054}{doi:10.1049/ip-f-2.1993.0054}.
+
+\bibitem{castro} R.~Castro, M.~Coates, G.~Liang, R.~Nowak and B.~Yu. \href{https://doi.org/10.1214/088342304000000422}{Network tomography: recent developments}. \emph{Statistical Science} 19 (2004), 499--517.
 
 \bibitem{comon} P.~Comon.
 Independent component analysis, a new concept?
@@ -640,9 +800,11 @@ Learning linear transformations.
 In \emph{Proceedings of FOCS} (1996), 359--368.
 \href{https://doi.org/10.1109/SFCS.1996.548495}{doi:10.1109/SFCS.1996.548495}.
 
+\bibitem{gibbard} A.~Gibbard and W.~L.~Harper. \href{https://doi.org/10.1007/978-94-009-9789-9_5}{Counterfactuals and two kinds of expected utility}. In \emph{Foundations and Applications of Decision Theory}, vol.~I, Reidel (1978), 125--162.
+
 \bibitem{gordon} S. Gordon, B.~H. Mazaheri, Y. Rabani and L.~J. Schulman.
 \href{https://proceedings.mlr.press/v134/gordon21a.html}{Source identification for mixtures of product distributions}.
-In \emph{Proceedings of COLT} (2021), 2193--2216.
+In \emph{Proceedings of COLT}, PMLR 134 (2021), 2193--2216.
 \href{https://doi.org/10.48550/arXiv.2012.14540}{Preprint doi:10.48550/arXiv.2012.14540}.
 
 \bibitem{hoeffding} W. Hoeffding.
@@ -655,10 +817,14 @@ Partitioned sampling of public opinions based on their social dynamics.
 In \emph{Proceedings of AAAI} (2017), 24--30.
 \href{https://doi.org/10.1609/aaai.v31i1.10507}{doi:10.1609/aaai.v31i1.10507}.
 
+\bibitem{heh} A.~Hyttinen, F.~Eberhardt and P.~O.~Hoyer. \href{https://www.jmlr.org/papers/v13/hyttinen12a.html}{Learning linear cyclic causal models with latent variables}. \emph{Journal of Machine Learning Research} 13 (2012), 3387--3439.
+
 \bibitem{hyttinen} A.~Hyttinen, V.~Barin Pacela and A.~Hyv\"arinen.
 \href{https://proceedings.mlr.press/v180/hyttinen22a.html}{Binary independent component analysis: a non-stationarity-based approach}.
 In \emph{Proceedings of UAI} (2022), 874--884.
 \href{https://doi.org/10.48550/arXiv.2111.15431}{Preprint doi:10.48550/arXiv.2111.15431}.
+
+\bibitem{joyce} J.~M.~Joyce. \href{https://doi.org/10.1017/CBO9780511498497}{The Foundations of Causal Decision Theory}. Cambridge University Press (1999).
 
 \bibitem{kruskal} J.~B. Kruskal.
 Three-way arrays: rank and uniqueness of trilinear decompositions, with application to arithmetic complexity and statistics.
@@ -669,6 +835,8 @@ Three-way arrays: rank and uniqueness of trilinear decompositions, with applicat
 \href{https://auai.org/uai2008/UAI_camera_ready/lacerda.pdf}{Discovering cyclic causal models by independent components analysis}.
 In \emph{Proceedings of UAI} (2008), 366--374.
 \href{https://doi.org/10.48550/arXiv.1206.3273}{Preprint doi:10.48550/arXiv.1206.3273}.
+
+\bibitem{lewis} D.~Lewis. \href{https://doi.org/10.1080/00048408112340011}{Causal decision theory}. \emph{Australasian Journal of Philosophy} 59 (1981), 5--30.
 
 \bibitem{moitra} A.~Moitra and M.~Saks.
 A polynomial time algorithm for lossy population recovery.
@@ -723,6 +891,8 @@ arXiv:1506.03137, 2015.
 \href{https://cdn.aaai.org/AAAI/2006/AAAI06-191.pdf}{Identification of joint interventional distributions in recursive semi-Markovian causal models}.
 In \emph{Proceedings of AAAI} (2006), 1219--1226.
 
+\bibitem{ett} I.~Shpitser and J.~Pearl. \href{https://proceedings.mlr.press/r7/shpitser09a.html}{Effects of treatment on the treated: identification and generalization}. In \emph{UAI}, PMLR R7 (2009), 522--529.
+
 \bibitem{tennenholtz} M.~Tennenholtz.
 Program equilibrium.
 \emph{Games and Economic Behavior} 49(2) (2004), 363--373.
@@ -765,7 +935,7 @@ Binary opinion dynamics with stubborn agents.
 \end{thebibliography}
 \appendix
 \section{Audit index}\label{app:audit}
-The table maps formal results and selected proof steps to the 110 declarations audited in \texttt{Verify.lean}. Names are relative to \texttt{PolicyIdentification}.
+The table maps this paper’s formal results to entries in the shared audit in \texttt{Verify.lean}. Names are relative to \texttt{PolicyIdentification}.
 {\small\raggedright
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}@{\hspace{.02\linewidth}}>{\raggedright\arraybackslash}p{.71\linewidth}@{}}
 \toprule Paper result or proof step & Audited Lean declarations\\ \midrule
@@ -804,6 +974,9 @@ Theorem~\ref{th:code} (specified price) & \texttt{Execution.\allowbreak{}fixed\_
 Proposition~\ref{prop:support} (small budget) & \texttt{HiddenLaw.\allowbreak{}all\_\allowbreak{}but\_\allowbreak{}one\_\allowbreak{}recovery}, \texttt{HiddenLaw.\allowbreak{}insufficient\_\allowbreak{}installations}\\[2pt]
 Proposition~\ref{prop:skewchoice} & \texttt{Skew.\allowbreak{}command\_\allowbreak{}gains}, \texttt{Skew.\allowbreak{}fixed\_\allowbreak{}choice\_\allowbreak{}iff}\\[2pt]
 Table~\ref{tab:prices} (formal price ranges) & \texttt{Execution.\allowbreak{}causal\_\allowbreak{}budget\_\allowbreak{}at\_\allowbreak{}price}, \texttt{Execution.\allowbreak{}evidential\_\allowbreak{}budget\_\allowbreak{}at\_\allowbreak{}price}\\[2pt]
+Theorem~\ref{act:choice} (singleton and coverage) & \texttt{Execution.\allowbreak{}singleton\_\allowbreak{}command\_\allowbreak{}value}, \texttt{Execution.\allowbreak{}absorption\_\allowbreak{}contrast}, \texttt{Execution.\allowbreak{}covered\_\allowbreak{}command\_\allowbreak{}gain}\\[2pt]
+Theorem~\ref{act:proposals} (conditioned choice) & \texttt{HiddenLaw.\allowbreak{}complete\_\allowbreak{}pair\_\allowbreak{}laws}, \texttt{HiddenLaw.\allowbreak{}values\_\allowbreak{}of\_\allowbreak{}pairs}, \texttt{Execution.\allowbreak{}covered\_\allowbreak{}command\_\allowbreak{}values}, \texttt{Execution.\allowbreak{}one\_\allowbreak{}root\_\allowbreak{}proposal\_\allowbreak{}reversal}, \texttt{Execution.\allowbreak{}covered\_\allowbreak{}proposal\_\allowbreak{}choice\_\allowbreak{}iff}\\[2pt]
+Proposition~\ref{prop:partialChoice} & Written proof in \S\ref{sec:substitution}.\\
 Proposition~\ref{prop:stability} (finite samples) & Written proof in \S\ref{sec:stability}.\\
 \bottomrule
 \end{longtable}}
