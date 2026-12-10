@@ -75,6 +75,18 @@ theorem value_form (Q : Net) (v : Law n) (i j : Fin n) (b : Bool) (c : ℝ) :
   · unfold evidential
     rw [avg]
 
+/-- For a known routing, single and pair probabilities determine the command values. -/
+theorem values_of_pairs (Q : Net) (w v : Law n)
+    (s : ∀ i b, episode Q w.mass ![i] ![b] = episode Q v.mass ![i] ![b])
+    (d : ∀ i j b a, episode Q w.mass ![i,j] ![b,a] = episode Q v.mass ![i,j] ![b,a])
+    (i j : Fin n) (b : Bool) (price : ℝ) :
+    causal Q w i j b price = causal Q v i j b price ∧
+    evidential Q w i j b price = evidential Q v i j b price := by
+  obtain ⟨cw, ew⟩ := value_form Q w i j b price
+  obtain ⟨cv, ev⟩ := value_form Q v i j b price
+  simp only [single, double] at cw ew cv ev
+  simp only [cw, ew, cv, ev, s, d, and_self]
+
 /-- At any installation laws, the fixed-pair command values are determined by that
 entry probability and the laws of pairs including repetitions. -/
 theorem values_of_local_entry (Q R : Net) (w v : Law n) (i j : Fin n) (entry : Q.hit j i = R.hit j i)

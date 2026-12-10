@@ -28,12 +28,16 @@ public import PolicyIdentification.Skew
 public import PolicyIdentification.Reachability
 public import PolicyIdentification.Price
 public import PolicyIdentification.AdaptiveWitness
+public import PolicyIdentification.Active.DownClosed
+public import PolicyIdentification.Active.Proposal
+public import PolicyIdentification.Active.Union
 
-/-! # Policy identification from passive root runs
+/-! # Policy identification from passive and substituted root runs
 
 `PolicyIdentification.Routing` is loopless. `Execution.routing` embeds it into
 `ProgramEquilibrium.Routing`, which permits self-calls; `SelfLoops.erase` normalizes
 in the opposite direction. `Execution.RunAgree` compares laws of installed programs.
+`Execution.DesignRunAgree` also compares runs after a permitted set of constant substitutions.
 `Q.hit j i` measures entry from j into i, while `Execution.causal Q i j` prices a
 change at i with success measured at j.
 -/

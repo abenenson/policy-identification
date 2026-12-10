@@ -111,6 +111,63 @@ private theorem prod_observed (Q : Routing (Fin n) p) (w : (Fin n → Bool) → 
   rw [← mul_sum, ← Fintype.prod_sum (fun j x ↦ sign x * bitMass (mean Q.channel s (l j)) x)]
   simp only [bit]
 
+/-- Once the routing is known, singles and pairs of distinct roots determine even the
+repeated-root pair laws for an arbitrary installation distribution. -/
+theorem complete_pair_laws (Q : Routing (Fin n) p) (v w : Law n)
+    (single : ∀ i b, episode Q v.mass ![i] ![b] = episode Q w.mass ![i] ![b])
+    (cross : ∀ i j, i ≠ j → ∀ bits : Fin 2 → Bool,
+      episode Q v.mass ![i,j] bits = episode Q w.mass ![i,j] bits)
+    (i j : Fin n) (b d : Bool) : episode Q v.mass ![i,j] ![b,d] =
+      episode Q w.mass ![i,j] ![b,d] := by
+  let L := avg Q v.mass - avg Q w.mass
+  have one : L 1 = 0 := by simp [L, avg, v.total, w.total]
+  have off (k l : Fin n) (hne : k ≠ l) : L (pair k l) = 0 := by
+    apply sub_eq_zero.mpr
+    have e := (prod_observed Q v.mass ![k,l]).trans (by
+      simp only [cross k l hne]; exact (prod_observed Q w.mass ![k,l]).symm)
+    change avg Q v.mass (fun y ↦ y k * y l) = avg Q w.mass (fun y ↦ y k * y l)
+    simpa [pair, Fin.prod_univ_succ] using e
+  have diag : (fun k ↦ L (pair k k)) = 0 := by
+    apply Matrix.mulVec_injective_iff_isUnit.mpr (squared_rows_unit Q)
+    rw [Matrix.mulVec_zero]
+    funext k
+    have eq : L (residual ((1-Q.weight) k) (Q.stop k ^ 2) * 1) = 0 := by
+      simp [L, avg, vanishes]
+    rw [expand, one, mul_zero, sub_zero] at eq
+    simpa [Matrix.mulVec, dotProduct, pow_two] using (show
+      ∑ a, (((1-Q.weight) k a)^2 * L (pair a a)) = 0 by
+        convert eq using 1
+        apply sum_congr rfl
+        intro a _
+        rw [sum_eq_single a]
+        · simp [pow_two]
+        · intro l _ hl
+          simp [off a l hl.symm]
+        · simp)
+  have pairZero (k l : Fin n) : L (pair k l) = 0 := by
+    by_cases h : k = l
+    · subst l; exact congrFun diag k
+    · exact off k l h
+  have first (k : Fin n) : L (fun y ↦ y k) = 0 := by
+    apply sub_eq_zero.mpr
+    have same (x : Fin 1 → Bool) := single k (x 0)
+    have form (x : Fin 1 → Bool) : x = ![x 0] := by funext a; fin_cases a; rfl
+    have e := (prod_observed Q v.mass ![k]).trans (by
+      simpa only [fun x ↦ show episode Q v.mass ![k] x = episode Q w.mass ![k] x by
+        rw [form x]; exact same x] using (prod_observed Q w.mass ![k]).symm)
+    simpa [Fin.prod_univ_succ] using e
+  let f : Test n := fun y ↦ bitMass (y i) b * bitMass (y j) d
+  have poly : (4 : ℝ) • f = (1 : Test n) + sign b • (fun y ↦ y i) +
+      sign d • (fun y ↦ y j) + (sign b * sign d) • pair i j := by
+    funext y
+    simp [f, bitMass, pair]
+    ring
+  have eq := congrArg L poly
+  simp [one, first, pairZero] at eq
+  have h : avg Q v.mass f = avg Q w.mass f := sub_eq_zero.mp (show L f = 0 by linarith)
+  simpa [episode, Execution.listReturns_eq_prod, ENNReal.toReal_prod, Execution.root_mass,
+    Fin.prod_univ_succ, avg, f] using h
+
 /-- Two source distributions may differ. Only the second needs positive mass at every sign
 installation. Agreement of the pair and mixed fourth moments identifies the routing. -/
 private theorem row_relations (Q R : Routing (Fin n) p) (w v : (Fin n → Bool) → ℝ)

@@ -135,3 +135,89 @@ example {n : ℕ} {p : ℝ} (Q R : PolicyIdentification.Routing (Fin n) p)
 
 open PolicyIdentification SignType in
 example : sign (-2 : ℝ) = .neg := by norm_num
+
+#print axioms PolicyIdentification.Execution.interpreter_ladder
+#print axioms PolicyIdentification.Execution.every_target
+#print axioms PolicyIdentification.Execution.all_but_one_target
+#print axioms PolicyIdentification.Execution.one_target_of_three
+#print axioms PolicyIdentification.Execution.one_target_of_many
+#print axioms PolicyIdentification.Execution.interpreter_design_ladder
+#print axioms PolicyIdentification.Execution.interpreter_design_ladder_above_third
+#print axioms PolicyIdentification.Execution.interpreter_pair_condition
+#print axioms PolicyIdentification.Execution.interpreter_design_one_target
+#print axioms PolicyIdentification.Execution.interpreter_design_one_source
+#print axioms PolicyIdentification.Execution.interpreter_pair_condition_any_law
+#print axioms PolicyIdentification.Execution.interpreter_law_free_iff
+#print axioms PolicyIdentification.Execution.interpreter_common_sign
+#print axioms PolicyIdentification.Execution.activeRunAgree_iff
+#print axioms PolicyIdentification.Execution.designRunAgree_iff
+#print axioms PolicyIdentification.Execution.substitute_profile
+#print axioms PolicyIdentification.Execution.substitute_singleton
+#print axioms PolicyIdentification.Active.ladder
+#print axioms PolicyIdentification.Active.ladder_zero
+#print axioms PolicyIdentification.Active.ladder_one
+#print axioms PolicyIdentification.Active.ladder_two
+#print axioms PolicyIdentification.Active.ladder_three
+#print axioms PolicyIdentification.Active.design_ladder
+#print axioms PolicyIdentification.Active.design_ladder_above_third
+#print axioms PolicyIdentification.Active.exists_third_design_witness
+#print axioms PolicyIdentification.Active.design_two
+#print axioms PolicyIdentification.Active.design_three
+#print axioms PolicyIdentification.Active.pair_condition_iff
+#print axioms PolicyIdentification.Active.design_one_target_iff
+#print axioms PolicyIdentification.Active.design_one_source_iff
+#print axioms PolicyIdentification.Active.channel_eq_of_one_source
+#print axioms PolicyIdentification.Active.law_free_iff
+#print axioms PolicyIdentification.Active.exists_common_sign_witness
+#print axioms PolicyIdentification.Active.weight_eq_of_all
+#print axioms PolicyIdentification.Active.weight_eq_of_one
+#print axioms PolicyIdentification.Active.weight_eq_of_two
+#print axioms PolicyIdentification.Active.weight_eq_of_design
+#print axioms PolicyIdentification.Active.weight_eq_of_covered
+#print axioms PolicyIdentification.Active.weight_eq_of_covered_any_law
+#print axioms PolicyIdentification.Active.channel_eq_of_gram_of_hit
+#print axioms PolicyIdentification.Active.channel_eq_of_cross_of_hit
+#print axioms PolicyIdentification.Active.channel_eq_of_twins
+#print axioms PolicyIdentification.Active.exists_third_witness
+#print axioms PolicyIdentification.Active.DesignAgree.cut_passive
+#print axioms PolicyIdentification.Active.weight_eq_of_isolating_design
+#print axioms PolicyIdentification.Execution.interpreter_three_chain
+#print axioms PolicyIdentification.Execution.interpreter_prefix_chain
+#print axioms PolicyIdentification.Execution.interpreter_three_design
+#print axioms PolicyIdentification.HiddenLaw.complete_pair_laws
+#print axioms PolicyIdentification.HiddenLaw.values_of_pairs
+#print axioms PolicyIdentification.Execution.singleton_design_iff
+#print axioms PolicyIdentification.Execution.singleton_command_value
+#print axioms PolicyIdentification.Execution.absorption_contrast
+#print axioms PolicyIdentification.Execution.covered_command_gain
+#print axioms PolicyIdentification.Execution.covered_command_values
+
+open PolicyIdentification in
+example {n : ℕ} {p : ℝ} (hn : 2 ≤ n) (hp : 0 < p) (hsmall : p ≤ 1/3)
+    (Q R : PolicyIdentification.Routing (Fin n) p)
+    (h : Execution.DesignRunAgree (Active.prefixDesign n) Q R 2 1) : Q.weight = R.weight :=
+  (Execution.interpreter_prefix_chain hn hp hsmall 2 1).2 ⟨by decide, by decide⟩ Q R h
+#print axioms PolicyIdentification.Active.weight_eq_of_one_row
+#print axioms PolicyIdentification.Active.pair_cut_cross
+#print axioms PolicyIdentification.Execution.interpreter_four_design
+#print axioms PolicyIdentification.Execution.two_repeat_iff
+#print axioms PolicyIdentification.Execution.three_player_classification
+#print axioms PolicyIdentification.Execution.one_root_proposal_reversal
+#print axioms PolicyIdentification.Execution.covered_proposal_choice_iff
+#print axioms PolicyIdentification.Execution.singleton_abstract_iff
+#print axioms PolicyIdentification.Active.DesignAgree.row_eq_of_minimal
+#print axioms PolicyIdentification.Active.DesignAgree.cut_gram
+#print axioms PolicyIdentification.Active.cut_eq_of_rows
+#print axioms PolicyIdentification.Active.Peel.row_eq
+#print axioms PolicyIdentification.Active.Peel.notMem_of_twin
+#print axioms PolicyIdentification.Active.weight_eq_of_peel
+#print axioms PolicyIdentification.Active.design_peel_iff
+#print axioms PolicyIdentification.Active.peel_of_one_source
+#print axioms PolicyIdentification.Execution.interpreter_design_peel
+#print axioms PolicyIdentification.Active.exists_minimal_below
+#print axioms PolicyIdentification.Active.peel_of_isolating
+#print axioms PolicyIdentification.Active.peel_of_union_closed
+#print axioms PolicyIdentification.Active.weight_eq_of_at_most_four
+#print axioms PolicyIdentification.Execution.four_player_classification
+#print axioms PolicyIdentification.Execution.classification_up_to_four
+#print axioms PolicyIdentification.Execution.down_closed_classification
