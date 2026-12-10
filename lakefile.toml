@@ -1,0 +1,19 @@
+name = "policy-identification"
+version = "1.0.0"
+defaultTargets = ["PolicyIdentification"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "program-equilibrium"
+git = "https://github.com/abenenson/program-equilibrium"
+rev = "v1.0.0"
+
+[[lean_lib]]
+name = "PolicyIdentification"
