@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the Lean formalization."
+title: "policy-identification"
+type: software
+version: '1.0.0'
+authors:
+  - family-names: Benenson
+    given-names: Adam
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/policy-identification"
+preferred-citation:
+  type: manuscript
+  title: "When passive simulation runs identify whether a policy change pays"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+  year: 2026
+  url: "https://github.com/abenenson/policy-identification/blob/v1.0.0/paper/policy-identification.pdf"
