@@ -29,3 +29,5 @@ PY
 
 python3 scripts/check_pilot.py
 python3 scripts/check_sampling.py
+python3 scripts/check_substitutions.py
+python3 scripts/check_designs.py
