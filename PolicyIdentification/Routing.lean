@@ -154,5 +154,42 @@ theorem weight_eq_of_channel_eq {R : Routing ι p} (h : Q.channel = R.channel) :
   rw [hs, h, R.inverse_entry] at hij
   linarith
 
+open Finset in
+/-- The sum of two stopping channels is invertible. Indeed, the sum of their
+inverses has nonpositive off-diagonal entries and row sums two. -/
+theorem isUnit_channel_add {n : ℕ} {p : ℝ} (Q R : Routing (Fin n) p) :
+    IsUnit (Q.channel + R.channel) := by
+  have inv (P : Routing (Fin n) p) : IsUnit P.channel.det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp P.channel_unit
+  have rows (P : Routing (Fin n) p) : P.channel⁻¹ *ᵥ (1 : Fin n → ℝ) = 1 := by
+    calc
+      _ = P.channel⁻¹ *ᵥ (P.channel *ᵥ 1) := by rw [P.channel_mul_one]
+      _ = 1 := by rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (inv P), Matrix.one_mulVec]
+  have off (P : Routing (Fin n) p) (i j) (ne : i ≠ j) : P.channel⁻¹ i j ≤ 0 := by
+    apply nonpos_of_mul_nonpos_right _ (P.stop_pos i)
+    rw [P.inverse_entry, Matrix.one_apply_ne ne]
+    exact sub_nonpos.mpr (P.nonneg i j)
+  let A := Q.channel⁻¹ + R.channel⁻¹
+  have unit : IsUnit A := by
+    apply (Matrix.isUnit_iff_isUnit_det _).mpr
+    apply isUnit_iff_ne_zero.mpr
+    apply det_ne_zero_of_sum_row_lt_diag
+    intro i
+    have h : A *ᵥ (1 : Fin n → ℝ) = 1 + 1 := by
+      simp only [A, Matrix.add_mulVec, rows]
+    have total : ∑ j, A i j = 1 + 1 := by simpa [Matrix.mulVec, dotProduct] using congrFun h i
+    have e (j) (hj : j ∈ univ.erase i) : ‖A i j‖ = -A i j := by
+      have ne := (ne_of_mem_erase hj).symm
+      rw [Real.norm_eq_abs]
+      exact abs_of_nonpos (add_nonpos (off Q i j ne) (off R i j ne))
+    rw [sum_congr rfl e, sum_neg_distrib, sum_erase_eq_sub (mem_univ i), total, Real.norm_eq_abs]
+    linarith [le_abs_self (A i i)]
+  have eq : Q.channel * A * R.channel = Q.channel + R.channel := by
+    dsimp only [A]
+    rw [Matrix.mul_add, Matrix.mul_nonsing_inv _ (inv Q), Matrix.add_mul, Matrix.one_mul,
+      Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (inv R), Matrix.mul_one, add_comm]
+  rw [← eq]
+  exact (Q.channel_unit.mul unit).mul R.channel_unit
+
 end Routing
 end PolicyIdentification
