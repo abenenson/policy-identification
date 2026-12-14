@@ -31,3 +31,5 @@ python3 scripts/check_pilot.py
 python3 scripts/check_sampling.py
 python3 scripts/check_substitutions.py
 python3 scripts/check_designs.py
+python3 -IB scripts/check_thresholds.py
+python3 -IB scripts/test_readme.py
