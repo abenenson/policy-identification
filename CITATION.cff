@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this software if you use the Lean formalization."
 title: "policy-identification"
 type: software
-version: '1.1.0'
+version: '1.2.0'
 authors:
   - family-names: Benenson
     given-names: Adam
@@ -24,3 +24,10 @@ references:
         given-names: Adam
     year: 2026
     url: "https://github.com/abenenson/policy-identification/blob/main/paper/substitution-designs.pdf"
+  - type: manuscript
+    title: "Identification budgets and decision rates in copy networks with biased signs"
+    authors:
+      - family-names: Benenson
+        given-names: Adam
+    year: 2026
+    url: "https://github.com/abenenson/policy-identification/blob/main/paper/heterogeneous-budgets.pdf"
