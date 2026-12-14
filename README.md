@@ -20,6 +20,16 @@ In simulation-based program equilibrium, a player's program can run another prog
 - **Adaptive programs.** If programs may adapt their calls, the decision can be hidden from every passive probe design. Lean verifies a terminating three-player example with expected direct-call bound 1/2, and a written construction covers every positive bound.
 - **Grounded in executions.** The stack interpreter of [program-equilibrium](https://github.com/abenenson/program-equilibrium) gives each root’s return law. The list experiment runs the roots independently conditional on their shared installation. Adaptive schedules use those laws with fresh independent installations.
 
+## v1.2 — known biases by label
+
+Suppose the hidden signs are independent with known means in (−1, 1), one per label. A fair label has mean zero. The [third paper](paper/heterogeneous-budgets.pdf) gives the full passive routing classification in Table 1. The Lean statements use [`LawAgree`](PolicyIdentification/Hetero.lean#L425) and [`IdentifiesAt`](PolicyIdentification/HeteroPair.lean#L24) in `PolicyIdentification.Hetero`.
+
+- **Four or more labels.** Three or more fair labels require (4, 3). Otherwise the cutoff is (3, 2). Even the joint law of one answer per label can fail to identify the routing. [`identifiesAt_iff_of_three_fair`](PolicyIdentification/HeteroBudget.lean#L77) · [`four_or_more_iff`](PolicyIdentification/RepeatFree.lean#L62) · [`not_identifiesAt_repeat_free`](PolicyIdentification/RepeatFree.lean#L54)
+- **Three distinct means.** For (−1/2, −1/4, 1/2) the minimal budget is (2, 1) up to p = 1/6. For 1/6 < p ≤ 3/10, either (2, 2) or (3, 1) suffices and both are minimal. Above 3/10 only (2, 2) is minimal. The two thresholds can coincide for other means. [`three_distinct_iff`](PolicyIdentification/ThreeClassification.lean#L115) · [`pstar_le_pstar2`](PolicyIdentification/ThreeClassification.lean#L99) · [`thresholds_example`](PolicyIdentification/ThreeThreshold.lean#L44)
+- **Decisions with repeats.** With at least four labels, an interior price and at least two runs allowed at each label, [`decision_iff`](PolicyIdentification/DecisionLower.lean) characterizes when all fits agree on the decision. The required budget can be smaller than for the routing.
+
+Run [`python3 scripts/check_thresholds.py`](scripts/check_thresholds.py) from the repository root to reproduce the example.
+
 ## What if the observer can force programs to return constants?
 
 In each episode the observer can leave the network alone or replace one allowed set of players by constants of its choice. Every call to a replaced player returns its assigned bit. The other installed signs stay fixed throughout the list. Assume n ≥ 2 labeled players, loopless nonnegative routing and row sums at most 0 < p < 1.
@@ -59,7 +69,13 @@ The decision paper covers passive identification, the price of a specified chang
 
 **Substitution designs for identifying a copy network.** Adam Benenson, 2026. [PDF](paper/substitution-designs.pdf) · [LaTeX source](paper/substitution-designs.tex)
 
-The design paper covers ordered-pair coverage, the one-third boundary, peeling and the classification through four labels. Both papers distinguish Lean theorems from written proofs and index the declarations in the same library. To cite the library, use GitHub’s *Cite this repository* button. The papers can also be cited individually.
+The design paper covers ordered-pair coverage, the one-third boundary, peeling and the classification through four labels.
+
+**Identification budgets and decision rates in copy networks with biased signs.** Adam Benenson, 2026. [PDF](paper/heterogeneous-budgets.pdf) · [LaTeX source](paper/heterogeneous-budgets.tex)
+
+The third paper gives the Lean routing classification and the Lean decision criterion with repeats for four or more labels. Written arguments cover the tied three-label decision problem and the number of fresh episodes needed to price a specified change. Appendix B proves the stability estimate for a fair command with exactly two fair labels. The [interface map](paper/heterogeneous-budgets.tex#L1416) links claims to declarations and marks the written and open cases.
+
+All three papers distinguish Lean theorems from written proofs and index the declarations in the same library. To cite the library, use GitHub’s *Cite this repository* button. The papers can also be cited individually.
 
 ```bibtex
 @misc{benenson2026policyidentification,
@@ -77,6 +93,14 @@ The design paper covers ordered-pair coverage, the one-third boundary, peeling a
   howpublished = {\url{https://github.com/abenenson/policy-identification/blob/main/paper/substitution-designs.pdf}},
   note         = {Companion paper, version 1.1.0}
 }
+
+@unpublished{benenson2026heterogeneousbudgets,
+  author       = {Adam Benenson},
+  title        = {Identification budgets and decision rates in copy networks with biased signs},
+  year         = {2026},
+  howpublished = {\url{https://github.com/abenenson/policy-identification}},
+  note         = {Companion manuscript}
+}
 ```
 
 ## Build
@@ -90,13 +114,13 @@ bash scripts/check.sh
 
 The first command fetches the Mathlib build for the pinned Lean 4.36.0 toolchain. The check script builds the library with warnings as errors, audits the declarations listed in [Verify.lean](Verify.lean) and runs the exact-arithmetic examples. The numerical checks compare all triangle observations in the two-per-label pool, reconstruct the causal and evidential thresholds, and complete the fourth diagonals on asymmetric four-player routings and the empty graph. For the larger substitution grids reported in the paper, run `python3 scripts/check_substitutions.py --full`. [Substitution checks](scripts/check_substitutions.py) · [Check script](scripts/check.sh) · [Exact examples](scripts/check_pilot.py)
 
-To use version 1.1.0 from another Lean project, add this dependency to its `lakefile.toml`.
+To use version 1.2.0 from another Lean project, add this dependency to its `lakefile.toml`.
 
 ```toml
 [[require]]
 name = "policy-identification"
 git = "https://github.com/abenenson/policy-identification"
-rev = "v1.1.0"
+rev = "v1.2.0"
 ```
 
 ## The experiment
@@ -220,6 +244,19 @@ example {n : ℕ} {p : ℝ} (hn : 2 ≤ n) (hp : 0 < p) (hsmall : p ≤ 1/3)
   (Execution.interpreter_prefix_chain hn hp hsmall 2 1).2 ⟨by decide, by decide⟩ Q R h
 ```
 
+With known biases, agreement at (4, 3) fixes the probability of reaching a specified command label from a given outcome root. The general theorem accepts any budget satisfying `DecisionBudget` with at least two runs allowed at each label (`2 ≤ r`).
+
+```lean
+example {n : ℕ} {p : ℝ} (m : Fin n → ℝ) (lo : ∀ k, -1 < m k) (hi : ∀ k, m k < 1)
+    (i j : Fin n) (Q R : PolicyIdentification.Routing (Fin n) p)
+    (data : Hetero.LawAgree Q R m lo hi 4 3) : Q.hit j i = R.hit j i := by
+  apply Hetero.hit_eq_of_decision_budget m lo hi i j 4 3 (by decide) _ Q R data
+  unfold Hetero.DecisionBudget
+  split_ifs <;> simp
+```
+
+Run [`python3 scripts/test_readme.py`](scripts/test_readme.py) to check the local links and compile the examples together.
+
 `Active.Covers 𝒥 caller target` means that some allowed set forces the target and leaves the caller free. `Active.PairCondition 𝒥` requires this for every distinct ordered pair. The abstract predicate for individual substitutions is `Active.SingleAgree`. For individual substitutions, `Execution.singleton_design_iff` converts between the two interpreter agreement predicates, and `Execution.singleton_abstract_iff` does so for the abstract laws.
 
 The protected names `PolicyIdentification.sign` (a Boolean return encoded as ±1) and `PolicyIdentification.Routing` require qualification when the namespace is open. The latter denotes the loopless copy network. The upstream `ProgramEquilibrium.Routing`
@@ -233,6 +270,10 @@ The declarations below are grouped by result and source, relative to the `Policy
 
 | Result and source | Lean declarations |
 |---|---|
+| [Known-bias routing diagram](PolicyIdentification/RoutingDiagram.lean) | `Hetero.routing_diagram` |
+| [Three distinct means](PolicyIdentification/ThreeClassification.lean) and [universal bounds](PolicyIdentification/ThresholdCeilings.lean) | `Hetero.three_distinct_iff`, `Hetero.pstar_le_pstar2`, `Hetero.threshold_ceilings` |
+| [Repeat-free obstruction](PolicyIdentification/RepeatFree.lean) | `Hetero.repeat_free_counterexample`, `Hetero.four_or_more_iff` |
+| [Decision recovery](PolicyIdentification/DecisionUpper.lean) and [reversals](PolicyIdentification/DecisionLower.lean) | `Hetero.DecisionBudget`, `Hetero.hit_eq_of_decision_budget`, `Hetero.exists_reversal_of_not_decision_budget`, `Hetero.decision_iff` |
 | [Sharp cutoff for interpreter runs](PolicyIdentification/Runs.lean) | `Execution.interpreter_identification_iff`, `Execution.interpreter_identification_iff_rational`, `Execution.weight_eq_of_runAgree` |
 | [Two-player cutoff](PolicyIdentification/TwoPlayers.lean) | `TwoPlayers.interpreter_identification_iff`, `TwoPlayers.interpreter_identification_iff_rational`, `TwoPlayers.fixed_causal_choice_iff`, `TwoPlayers.evidential_gain_two`, `TwoPlayers.fixed_evidential_choice_iff` |
 | [Edge threshold](PolicyIdentification/TwoPlayers.lean) | `Execution.edge_threshold_by_size` |

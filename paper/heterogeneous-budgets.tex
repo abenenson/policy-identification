@@ -1,0 +1,2596 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,needspace}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,pdfauthor={Adam Benenson},
+  pdftitle={Identification budgets and decision rates in copy networks with biased signs}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pp}{p^{**}}
+\newcommand{\ps}{p^*}
+\newcommand{\cost}{L_\eps}
+\newcommand{\mx}[1]{\lVert #1\rVert_{\max}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\col}[2]{#1_{\cdot #2}}
+\definecolor{hit}{RGB}{0,87,110}
+\newcommand{\failmark}{\circle{5}}
+\newcommand{\hitmark}{{\color{hit}\circle*{6}}}
+\newcommand{\minmark}{{\color{hit}\rlap{\circle*{6}}\circle{11}}}
+\newcommand{\panel}[5]{%
+  \begin{picture}(138,92)
+    \put(0,78){\makebox(138,13){$#1$}}
+    \put(16,52){\makebox(18,12)[r]{$\ge2$}}
+    \put(16,29){\makebox(18,12)[r]{$1$}}
+    \put(2,41){\makebox(10,12){$r$}}
+    \put(40,23){\line(1,0){87}}
+    \put(40,23){\line(0,1){46}}
+    \put(42,9){\makebox(24,11){$1$}}
+    \put(71,9){\makebox(24,11){$2$}}
+    \put(100,9){\makebox(24,11){$\ge3$}}
+    \put(78,-2){\makebox(10,11){$t$}}
+    \put(54,35){\failmark}\put(54,58){\failmark}
+    \put(83,35){#2}\put(83,58){#3}
+    \put(112,35){#4}\put(112,58){#5}
+  \end{picture}}
+\setlength{\emergencystretch}{1em}
+\setlength{\belowcaptionskip}{5pt}
+\raggedbottom
+\title{Identification budgets and decision rates\\in copy networks with biased signs}
+\author{Adam Benenson}
+\date{}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Identification budgets and decision rates\\[2pt]
+in copy networks with biased signs\par}
+\medskip
+{\large Adam Benenson}
+\end{center}
+\begin{abstract}
+We classify the run and repetition budgets that identify a copy network
+with known fallback biases. From four labels on, repeat-free experiments
+with any number of distinct roots can fail arbitrarily close to immediate
+stopping. At three labels two thresholds govern the trade between
+repetitions and distinct roots. Lean proofs cover the routing diagram
+and decisions with repeats from four labels on. Written proofs bound
+the fresh episodes needed to decide whether an intervention pays.
+At fixed price and small fixed margin this cost can grow as $\tau^{-8}$
+as the minimum stopping probability $\tau$ decreases. For fair signs,
+two menus with identical pair coverage can differ in cost by a factor
+of order $1/\tau$.
+\end{abstract}
+
+\section{Which budgets identify the routing?}\label{sec:diagram}
+
+To price a policy change, a program can run simulations of other programs \cite{dec,design}.
+In one run the observer invokes a program (the \emph{root}) and sees its
+final answer. A program that makes no further call returns its installed
+fallback sign. We know its probability of being positive from the installation protocol.
+The installed value and the call path are hidden.
+
+There are $n\ge2$ labels $V$. A routing $Q$ has nonnegative entries, zero
+diagonal and row sums at most $0<p<1$. Each invocation at $x$ copies a
+fresh call to $y$ with probability $Q_{xy}$, otherwise returning $S_x$.
+A reset independently draws $S_x\in\{-1,1\}$ with known mean
+$-1<m_x<1$ at each label. Call $x$ \emph{fair} if $m_x=0$, \emph{biased}
+otherwise. Passive runs in one episode share these signs and use fresh coins.
+A change at $i$ can affect the return at $j$ only on a path reaching $i$.
+Its hit probability $H_{ji}$ is the benefit of forcing a positive
+instead of a negative return, to compare with the price of the change.
+
+\paragraph{Contribution.}
+Independent component analysis and latent tensor methods exploit
+independence through cumulants and moments \cite{comon,ag}.
+Here a run gives one bit from one row of a random mixture. A second
+query to that root measures its second moment, while a new root gives
+a cross moment. The repetition cap thus hides specific diagonal entries.
+We determine exactly when the remaining entries and the restrictions
+on calls identify the labeled network, and how the available interventions
+change the statistical cost of a decision.
+
+A budget $(t,r)$ allows $t$ runs in total and $r$ per root at most in
+each episode. It \emph{identifies} if equal word probabilities on all
+allowed lists force equal routings. We order these nonnegative integer caps coordinatewise.
+
+\begin{theorem}[Routing diagram, Lean]\label{th:diagram}
+For fixed $p,m$ the identifying budgets are the upward closure of the last
+column of Table~\ref{tab:budgets}. The thresholds are given in
+Section~\ref{sec:formula}.
+\end{theorem}
+\begin{table}[!ht]
+\centering
+\small
+\renewcommand{\arraystretch}{.95}
+\caption{Minimal budgets. Every row is proved in Lean, jointly as \texttt{routing\_diagram}
+(Section~\ref{sec:interface}).}\label{tab:budgets}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Labels & Means & Call cap & Minimal $(t,r)$\\
+\midrule
+$2$ & distinct & all & $(1,1)$\\
+$2$ & equal & all & $(2,2)$\\
+\addlinespace
+$3$ & all fair & all & $(4,3)$\\
+$3$ & common nonzero mean & all & $(3,2)$\\
+$3$ & exactly two equal & all & $(2,2)$\\
+$3$ & distinct & $p\le\ps$ & $(2,1)$\\
+$3$ & distinct & $\ps<p\le\pp$ & $(2,2)$ and $(3,1)$\\
+$3$ & distinct & $p>\pp$ & $(2,2)$\\
+\addlinespace
+$\ge4$ & at least three fair & all & $(4,3)$\\
+$\ge4$ & at most two fair & all & $(3,2)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The two minima in the middle regime are incomparable. Either two runs
+with permission to repeat or three different roots suffice. From four labels
+on, no number of distinct roots suffices uniformly. This is a worst-case
+claim over routings. Generic routings may still be identifiable.
+
+\subsection{Closed forms for the two thresholds}\label{sec:formula}
+
+Write the sorted means as $a<b<c$ for this calculation. Put
+\[
+ L=(1-a^2)(c-b),\quad T=(1-b^2)(c-a),\quad R=(1-c^2)(b-a),
+ \qquad \ell=L/T,\quad h=R/T .
+\]
+Since $T-L-R=(b-a)(c-b)(c-a)>0$, we have $\ell+h<1$ and
+\[
+ \ps=\min\left\{\frac{L}{L+T},\frac{R}{R+T},\frac{T}{T+\max(L,R)}\right\}
+     =\frac{\min(\ell,h)}{1+\min(\ell,h)} .
+\]
+The second threshold has at most four candidates in odds. For
+$(a,b,c,\ell,h)$ and again for $(c,b,a,h,\ell)$ take the following two
+values whenever defined and eligible.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Eligibility & Candidate odds\\
+\midrule
+\rule{0pt}{3.2ex}$d_0=\dfrac{hb(1+\ell)}{a-\ell b}$
+ & $a-\ell b\ne0,\ d_0\ge0$
+ & $\displaystyle\max\left\{\frac{d_0}{1+h},\ell,\frac{\ell(h+d_0)}{\ell+h}\right\}$\\[1.5ex]
+$s_0=\dfrac{\ell b}{c-hb}$
+ & $c-hb\ne0,\ s_0>0$ & $\ell+(1+h)s_0$\\[1ex]
+\bottomrule
+\end{tabular}
+\end{center}
+Let $P^{**}$ be the minimum of the retained values and set
+$\pp=P^{**}/(1+P^{**})$. The proof below gives a candidate below $2$,
+so assigning $2$ to every missing candidate gives the same answer.
+We have $\ps\le\pp$. Indeed $(2,1)$ identifies at $p=\ps\in(0,1/2)$,
+so $(3,1)$ does too. The window can be empty. When $b=0$, the first
+candidate at either endpoint equals its normalized weight and the second
+is ineligible. Thus $\pp=\ps$.
+
+\begin{example}[A nonempty window, Lean]\label{ex:window}
+For $m=(-1/2,-1/4,1/2)$ we have $(L,T,R)=(9,15,3)/16$. The first
+threshold is $1/6$. The left endpoint contributes odds $3/5$. At the right
+endpoint $s_0=1/7$ gives odds $1/5+(1+3/5)/7=3/7$. Thus $\pp=3/10$.
+At $p=1/4$, two distinct roots fail and either minimum in the middle
+row works. At $3/10$ both still work.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\panel{0<p\le1/6}{\minmark}{\hitmark}{\hitmark}{\hitmark}\hfill
+\panel{1/6<p\le3/10}{\failmark}{\minmark}{\minmark}{\hitmark}\hfill
+\panel{3/10<p<1}{\failmark}{\minmark}{\failmark}{\hitmark}
+\caption{Positive budgets for Example~\ref{ex:window}. Filled points identify.
+A ring marks a minimal identifying budget. In the middle panel the two
+ringed points trade a repetition for a third root.}\label{fig:example}
+\end{figure}
+
+\noindent
+The two threshold crossings in Figure~\ref{fig:example} exhaust the
+changes in the identifying set.
+Section~\ref{sec:repeats} recovers the columns visible to third moments.
+Sections~\ref{sec:three} and~\ref{sec:four} address the remaining question
+of what can be learned with distinct roots. Sections~\ref{sec:decision}
+through~\ref{sec:menus} treat a specified intervention and its sampling
+cost. The formal interface is in Section~\ref{sec:interface}.
+
+\subsection{From binary words to matrices}
+
+Write $\tau=1-p$, $d_x=1-\sum_y Q_{xy}$, $D=\diag(d)$ and
+$\Lambda=\diag(\lambda_x)$ with $\lambda_x=1-m_x^2$. Put $\norm{x}=\max_i|x_i|$ for vectors and use
+$\mx{M}=\max_{i,j}|M_{ij}|$ for matrices. The chance of $k$
+successive calls is at most $p^k$. First steps give the stopping matrix
+$B=D+QB=(I-Q)^{-1}D$. Its entry $B_{xh}$ is the probability that
+a run from $x$ stops at $h$, and the vector of conditional means is $Y=BS$.
+If $H_{xi}$ is the probability of reaching $i$ from $x$ before stopping,
+counting the starting point, first entry gives
+\[
+ B_{xi}=H_{xi}B_{ii},\qquad B_{ii}\ge d_i\ge\tau,\qquad
+ H_{xi}\le p\quad(x\ne i).
+\]
+In particular the unique maximum of column $i$ labels its source.
+
+An invertible matrix $B$ with row sums one is feasible exactly when
+$X=B^{-1}$ has nonpositive off-diagonal entries and $X_{ii}\le1/\tau$.
+Indeed $X\one=\one$ then gives $X_{ii}\ge1$, and setting
+$Q_{ij}=-X_{ij}/X_{ii}$ for $j\ne i$ recovers a legal routing.
+Strict inequalities give relative openness among matrices with row sums one.
+The determinant of $I-Q$ is positive by continuity along $I-sQ$, $0\le s\le1$,
+hence $\det B>0$. Every principal minor of $X$ is positive by the same
+argument applied to a submatrix, and those of $B$ are positive by complementary
+minors.
+
+The answer word $\xi\in\{-1,1\}^k$ on roots $x_1,\ldots,x_k$ has probability
+\[
+ 2^{-k}\E\prod_{a=1}^k(1+\xi_aY_{x_a}).
+\]
+Thus agreement is equivalent to agreement of all allowed product moments of
+$Y$. The forward implication takes the product of the answers. The converse
+expands the display and uses closure under sublists. In particular a repeated
+pair measures $\E Y_x^2$ using two executions. If there are no calls across
+a partition, the matrix is block diagonal and both the sign mass and this
+word probability factor over the restricted sublists. Each sublist obeys the
+original caps. This lets us isolate any witness on a subset of labels.
+
+The first two cumulants of $Y$ are $v=Bm$ and $G=B\Lambda B\T$.
+Independence makes the next two
+\[
+ -2\sum_h m_h\lambda_h\,\col B h^{\otimes3},\qquad
+ 2\sum_h (3m_h^2-1)\lambda_h\,\col B h^{\otimes4}.
+\]
+Here and below a power of a column without a tensor sign is entrywise.
+The coefficients follow by centering a sign and, at order four, subtracting
+the three covariance pairings. All lower terms in this conversion are
+available on the same sublists.
+
+\section{Recovery with repetitions}\label{sec:repeats}
+
+\begin{proposition}[Fair labels and repeated roots, Lean]\label{pr:fair}
+Budget $(3,2)$ recovers every biased column and identifies exactly when
+there are at most two fair labels. Budget $(4,3)$ always identifies.
+With three or more fair labels both caps in $(4,3)$ are necessary.
+\end{proposition}
+\begin{proof}
+Divide the cubic by $-2$ and fix its first index $x$. The slice
+$\mathcal S_x=B\Lambda\diag(m_h B_{xh})B\T$ lacks only entry $(x,x)$.
+Its contraction $\tr(G^{-1}\mathcal S_x)=v_x$ supplies that entry since
+$(G^{-1})_{xx}>0$. Compare a second fit $C$ and put $O=B^{-1}C$.
+Then $O\Lambda O\T=\Lambda$ and, by applying $\mathcal S_xG^{-1}$ to both bases,
+\[
+ O_{hk}(m_hB_{xh}-m_kC_{xk})=0\qquad\text{for all }x,h,k.
+\]
+Every biased column of $C$ therefore matches a nonzero scaled column of
+$B$. Their absolute values peak at their own labels, forcing $h=k$ and
+then equality. Fair and biased indices cannot mix. The remaining fair
+block of $O$ is orthogonal, fixes $\one$ and has positive determinant.
+In dimension at most two it is the identity.
+
+For larger fair blocks, use the fourth cumulant divided by two on
+$x,x,\cdot,\cdot$. The diagonal multipliers are now
+$(3m_h^2-1) B_{xh}^2$. Their sum is
+$2\sum_{m_h\ne0}m_h^2B_{xh}^2-G_{xx}$, already known. The same contraction
+fills the single missing entry. The resulting identity for fair $h,k$
+equates the squared columns whenever $O_{hk}\ne0$. Positivity of the peaks
+and nonnegativity now give the labels and the columns.
+
+Conversely isolate three fair labels, with each calling its successor
+around a cycle with the same probability $q\in(0,p]$. Reverse the cycle.
+For any monomial on the triangle with two equal exponents, swapping those
+labels reverses the orientation without changing the expectation.
+Odd total degree vanishes by global sign reversal. If the exponents are
+distinct and sum to at most three, or each is at most two, they must in
+either case be $0,1,2$ in some order. This proves agreement whenever
+$t\le3$ or $r\le2$, even after adjoining isolated labels.
+\end{proof}
+
+\begin{proposition}[First and second moments, Lean]\label{pr:second}
+With two labels, one run suffices for distinct means and $(2,2)$ always
+suffices. With three labels one run always fails and $(2,2)$ succeeds
+exactly for nonconstant means. From four labels on $(2,2)$ always fails.
+A tied pair obstructs every repeat-free budget in any size.
+\end{proposition}
+\begin{proof}
+When $n=2$ and $m$ is nonconstant, $B\one$ and $Bm$ specify $B$.
+At $(2,2)$, $\Lambda^{-1/2}O\Lambda^{1/2}$ is a proper orthogonal matrix
+fixing $\Lambda^{-1/2}\one$ and $\Lambda^{-1/2}m$. These span a subspace
+of codimension at most one for two labels or for three with nonconstant
+means, so $O=I$. Otherwise, when the complement has dimension at least two,
+rotate in any plane in it. Undoing the conjugation and multiplying a strictly
+feasible $B$ on the right gives a different feasible channel for small
+nonzero angles, preserving means and covariance. Strict feasibility is
+available by taking all off-diagonal call probabilities positive and small.
+
+For a tie, isolate the two equal means, with a single edge of weight
+$q\in(0,p]$ in one direction or the other. Means agree and the distinct
+covariance is $q\lambda$ in both orientations. The only other observations
+on this block without repeats are sublists. For three distinct means let
+the middle label call the two stopping endpoints with small positive total
+weight in proportions giving their mixture the middle mean. This and
+immediate stopping agree at every singleton. If either cap is zero, only
+the empty list remains.
+\end{proof}
+
+\section{Three distinct means without repeats}\label{sec:three}
+
+For this section use the sorted labels of Section~\ref{sec:formula}. Let
+$x=b-a,\ y=c-b$, $z=(y,-x-y,x)\T$ and $w=\Lambda z=(L,-T,R)\T$.
+Call $u=Bw$ the vector of loadings. Multiplying $w$ by a common positive
+constant in a zero or dependence test has no effect.
+
+\begin{lemma}[One factor and the first threshold, Lean]\label{lem:first}
+Budget $(2,1)$ identifies exactly for $p\le\ps$. At any $p$, two different
+fits to these data have a common zero loading and agree on its row.
+\end{lemma}
+\begin{proof}
+Row sums and means leave just the direction $z\T$ in each row. Write
+$B_i=P_i+u_i z\T/(z\T w)$, where $P_iw=0$ uniquely specifies the known
+portion $P_i$. For $i\ne j$ the observed covariances give
+\[
+ u_i u_j=(z\T w)(G_{ij}-P_i\Lambda P_j\T).
+\]
+Three nonzero products determine the loadings up to common sign. The other
+sign would right-multiply $B$ by $I-2wz\T/(z\T w)$, a reflection of
+determinant $-1$, impossible by positivity of both channel determinants.
+If just one product is nonzero the third loading is zero for both fits.
+If all vanish, $u$ has exactly one nonzero entry by invertibility.
+It must be at the middle label. Indeed $B^{-1}u=w$ has two positive
+entries and one negative, and the inverse has positive diagonal and
+nonpositive off-diagonals. A zero loading fixes its entire row.
+
+For $p\le\ps$, the middle loading is at most $-(1-p)T+p\max(L,R)<0$.
+Each endpoint loading is at least $(1-p)w_i-pT\ge0$. A zero at endpoint
+$i$ therefore requires equality throughout, with row mass $1-p$ at $i$
+and $p$ at the middle label $j$. Since $B_{ij}\le pB_{jj}$ this forces
+$B_{jj}=1$ in each fit. Now $u_j=-T$ fixes both other loadings from the
+products, even if both vanish.
+
+For $p>\ps$ take a minimizing endpoint $i$ and let $j$ be the middle
+label. With only $i\to j$ of weight $q$, the loading at $i$ crosses zero
+at $q=\ps$. Bracket this value strictly inside $(0,p)$ and mix the
+routings throughout the bracket with the same strictly feasible routing
+in a small positive proportion. The signs at the ends persist, so there
+is a strictly feasible zero, with $u_j<0$. For the third label $k$ put
+$e_i=0,\ e_j=u_j,\ e_k=-u_k$. The channels $B\pm\eta e z\T$ are feasible
+for small $\eta>0$, have the same means and preserve the three products
+between the two fits. Indeed the only possibly nonzero product is
+$(1-\eta^2(z\T w)^2)u_j u_k$ in both.
+\end{proof}
+
+\begin{lemma}[A common zero-loading row and the third answer, Lean]\label{lem:mid}
+Two different fits to $(3,1)$ can be written as $B\pm e z\T$, with a
+feasible midpoint $B$, $e_i=0$ and a strictly positive common row
+$g=B_i$ satisfying $gw=0$. For the remaining labels $j,k$ and
+$f_h=m_hw_hg_h$ the exact remaining equations are
+\begin{equation}\label{eq:pair}
+ e_j(Bw)_k+e_k(Bw)_j=0,\qquad
+ e_j(Bf)_k+e_k(Bf)_j=0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:first}. On this rank-one line every minor is affine,
+by multilinearity. The determinant at the midpoint is positive and the
+inverse is an average of the two inverses weighted by their positive
+determinants. The inverse test proves feasibility. Differencing the pair
+and the distinct cubic gives \eqref{eq:pair}, since the $i$ row stays
+fixed. These equations also suffice for opposite perturbations with
+$e_i=0$ and $gw=0$.
+
+Suppose $g_k=0$. Then $g_j>0$ because $w_i\ne0$ and $g_i>0$.
+In each fit $i$ can only call $j$ and must do so with positive probability,
+since a call to $k$ has a positive chance to stop there. Thus both $j$
+rows vanish in column $k$, implying $e_j=0$ since $z_k\ne0$.
+Now $e_k\ne0$ forces $(Bw)_j=0$, contradicting the first step at $i$
+with its nonzero stopping term. Interchanging $j,k$ proves the claim.
+\end{proof}
+
+\begin{proposition}[The second threshold, Lean]\label{pr:third}
+The repeat-free law of all three roots identifies exactly when $p\le\pp$.
+\end{proposition}
+\begin{proof}
+We give the cost of a collision in odds $P=p/(1-p)$. Use order $i,j,k$
+with $i$ the zero-loading row, and write $g=(1,r,s)/(1+r+s)$, $r,s>0$.
+Here $r,s$ are local row ratios. Write $\col X i=(X_{ii},-\beta,-\gamma)\T$
+for $X=B^{-1}$. Since $gX$ is the $i$th coordinate row,
+\[
+ 0\le\beta,\gamma\le P,\qquad X_{ii}-1=r+s+r\beta+s\gamma\le P .
+\]
+The two other rows of $B$ span the plane annihilating this column.
+A second basis consists of the coordinate rows $e_j\T+\beta g$ and
+$e_k\T+\gamma g$ (here $e_j,e_k$ denote unit vectors).
+The existence of a nonzero solution in \eqref{eq:pair} says that
+$w,f$ restricted to this plane are dependent. Evaluating on this basis gives
+\[
+ w_jw_k(m_k g_k-m_jg_j)=(w_k\beta-w_j\gamma)\,gf .
+\]
+The left side and $gf$ cannot both vanish. Otherwise $gw=0$ makes
+$m_d g_d$ constant over labels $d$.
+Zero or mixed-sign means rule this out immediately. In the remaining case
+it would give $\sum_h w_h/m_h=0$, whereas this sum for the original $w$
+is $xy(x+y)/(abc)$.
+
+Conversely, given these equations with $\beta,\gamma>0$ and strict
+budget inequalities, start with inverse rows
+$(-\beta,1+\beta,0)$ and $(-\gamma,0,1+\gamma)$.
+Solve for row $i$ by $gX=e_i\T$. Its off-diagonals are strictly negative.
+Make the two mutual entries of rows $j,k$ slightly negative, correcting
+their diagonals and recomputing row $i$. This keeps the specified column
+and the row sums, hence gives strict feasibility by the inverse test.
+Small opposite multiples of a nonzero solution of \eqref{eq:pair} give
+a collision.
+
+\smallskip
+\noindent\emph{Zero-loading endpoint.}
+Use either ordering from the formula. The symbols $x,y,T$ always
+refer to the original increasing order, even when $a,c$ and $\ell,h$
+exchange places. Write $m=(a,b,c)$ locally and
+normalize $w=(\ell,-1,h)\T$. Then $r=\ell+hs$ and the condition becomes
+\[
+ V=\ell a-br^2+hcs^2,\qquad
+ d=h\beta+\gamma=\frac{h(br-cs)(1+r+s)}{V}.
+\]
+An actual collision requires $d>0$. If $\beta=\gamma=0$ the averaging
+of inverses forces both entries to vanish in both fits. Neither of the
+other labels can reach $i$, so their rows agree in column $i$, hence
+everywhere since $z_i\ne0$.
+
+For $d>0$ the least possible cap at this $s$ is
+\[
+ F(s)=\max\left\{\frac d{1+h},\ r+s+sd,\
+        \frac{(r+s)h+rd}{\ell+h}\right\}.
+\]
+In fact $\gamma=d-h\beta$ and the row cost is $r+s+sd+\ell\beta$.
+The smallest eligible $\beta$ at cap $P$ is $\max(0,(d-P)/h)$.
+Requiring it to be at most $P$, at most $d/h$ and affordable in the
+row cost gives the display. When $P>F(s)$ one may increase it slightly
+to get all the strict inequalities needed above.
+
+To locate the infimum write
+\[
+ E=\frac{h(br-cs)}{\ell(a-br)}=\frac{d}{1+r+s+sd},\qquad
+ d=\frac{(1+r+s)E}{1-sE}.
+\]
+These identities are valid on $d>0$ since
+$1+r+s+sd=(1+r+s)\ell(a-br)/V$. There $E>0,\ 1-sE>0$, and
+\[
+ E'=\frac{h(abh-ac+bc\ell)}{\ell(a-br)^2}>0,\qquad
+ abh-ac+bc\ell=\frac{xy(x+y)}{T}.
+\]
+The identity is unchanged by reversing endpoints. Hence $d$ and all three
+costs increase strictly on each positive branch. A pole cannot be its
+left boundary, since a positive increasing function is bounded there.
+The only possible left limits are $s=0$ with $d_0\ge0$ or a positive
+zero of $br-cs$. These give exactly the two displayed candidates in
+Section~\ref{sec:formula}. There is no simultaneous numerator and
+denominator zero, also at $s=0$ since $b=0$ would imply $a\ne0$.
+At a zero, $E'>0$ gives an eligible branch immediately to its right.
+Thus every retained value is approached and none can be the cost of a
+collision at the minimum.
+
+\smallskip
+\noindent\emph{Zero-loading middle row.}
+We show that no middle row improves on or attains the endpoint minimum.
+Negate all means and reverse their order if needed to have $a<b<c$ with
+$b\ge0$. This just negates the answers and permutes the candidates.
+The zero-loading endpoint $c$ is eligible. Put $W=\ell(b+c)/(c-hb)<2$
+since $c-hb>\ell c$. Its costs are
+\[
+ \frac{W-\ell}{1+\ell},\qquad h,\qquad \frac{hW}{\ell+h}.
+\]
+All are below $2$. If $h\le\ell$ they are at most one
+(use $W-\ell=\ell b(1+h)/(c-hb)<1+h$), whereas a middle row
+costs at least $1/\max(\ell,h)>1$.
+
+Let $h>\ell$ and write the middle row in sorted order proportional to
+$(q,1,v)$ with $\ell q+hv=1$. Only $q+v<2$ needs consideration.
+Then $q<1<v$, since $q+v$ increases in $q$ and already exceeds two
+at $q=1$. Put
+\[
+ U=aq-b<0,\quad Z=cv-b>0,\quad V_0=\ell q U+hv Z,\quad t_0=1+q+v.
+\]
+The plane equation gives $h\beta-\ell\gamma=D_0=\ell h(Z-U)t_0/V_0$
+with $\beta$ from the left row. If $V_0<0$, the cost is at least
+$-D_0/\ell>h t_0/(\ell q)>2$. If $V_0>0$, reinterpret the same row
+with $c$ as the zero-loading index. Then $s=q/v,\ r=1/v$ and
+$d=-\ell U t_0/V_0\in(0,D_0/h)$. Taking $\beta=0,\gamma=d$
+in endpoint order bounds its infimal cost by
+\[
+ \max\{d,(1+q+qd)/v\}<\max\{D_0/h,q+v+qD_0/h\},
+\]
+a lower bound for the middle cost. The case $V_0=0$ was excluded by
+the plane equation. This proves strict exclusion at the minimum. Above
+it choose a point just inside a positive endpoint branch and use the
+strict construction. Transforming odds back to probabilities proves the claim.
+\end{proof}
+
+\begin{proposition}[Universal ceilings, bounds in Lean, sharpness written]\label{pr:ceilings}
+For three distinct interior means,
+$\ps<1/3$ and $\pp<1/\sqrt3$. Both constants are least upper bounds.
+\end{proposition}
+\begin{proof}
+Since $\ell+h<1$, the smaller endpoint weight is below $1/2$.
+This gives the first bound. With means $(-x,0,x)$ the two weights
+are $(1-x^2)/2$, proving sharpness as $x\downarrow0$.
+
+For the second put $D_*=(1+\sqrt3)/2$, so $2D_*(D_*-1)=1$.
+Reflecting $(a,b,c)$ to $(-c,-b,-a)$ merely exchanges the endpoint
+lists, so take $b\ge0$. Then $c-hb>0$. At the right endpoint
+the first candidate is eligible. Write
+\[
+ W=\ell+\frac{\ell b(1+h)}{c-hb}
+   =\frac{\ell(b+c)}{c-hb}
+   =\frac{(1-a^2)(b+c)}{b+c-a-abc}.
+\]
+The last equality uses $T(c-hb)=(c-b)(b+c-a-abc)$. Its three costs
+are $(W-\ell)/(1+\ell),h,hW/(\ell+h)$. If their maximum is below
+$D_*$ we are done. Otherwise $W\ge D_*(1+\ell)$, since $h<1$.
+For $a\le0$ the last formula gives $W\le1$. We must therefore have
+$0<a<b$. Direct subtraction gives
+\[
+ 1+a/b-W=\frac{a(1-b^2)(c-a)}{b(b+c-a-abc)}>0.
+\]
+Consequently $a/b-\ell>(D_*-1)(1+\ell)$, and the left endpoint
+admits $d_0=h(1+\ell)/(a/b-\ell)<2D_*h$. Its first two costs
+are below $D_*$ by $2h<1+h$ and $\ell<1$. The last satisfies
+\[
+ \frac{\ell(h+d_0)}{\ell+h}
+ <(1+2D_*)\frac{\ell h}{\ell+h}
+ \le (1+2D_*)\frac{\ell+h}{4}<D_* .
+\]
+Thus the minimum odds are strictly below $D_*$ and
+$\pp<D_* /(1+D_*)=1/\sqrt3$.
+
+To see sharpness take $b\uparrow1$, $a=(D_*-1)b$,
+$c=b+(1-b)^2$. These are ordered interior means for $0<b<1$.
+Here $(c-b)/(1-b^2)\to0$ and $(1-c^2)/(1-b^2)\to1$,
+so $\ell\to0,\ h\to1$. The canceled expression gives $W\to D_*$
+and the left $d_0$ tends to $1/(D_*-1)=2D_*$. Both first-candidate
+maxima tend to $D_*$. Both second candidates are eventually eligible.
+Their values are $W$ and $h+(1+\ell)hb/(a-\ell b)$, tending to
+$D_*$ and $1+2D_*$ respectively. Hence the minimum tends to $D_*$.
+\end{proof}
+
+\section{Why repeat-free identification fails from four labels on}\label{sec:four}
+
+\begin{theorem}[Repeat-free collisions, Lean]\label{th:four}
+For any four distinct interior means and any positive call cap below one,
+every neighborhood of the identity contains two feasible stopping matrices
+with different routings and identical repeat-free laws. Equivalently,
+the two call matrices can be taken arbitrarily close to zero. For every $n\ge4$
+and every interior mean vector, one pair of different routings defeats
+$(\sigma,1)$ simultaneously for all $\sigma$.
+\end{theorem}
+\begin{proof}
+We construct an exact zero of the differences of all square-free cumulants.
+Order the four labels by increasing mean. Diagonals of perturbations $q,E$
+are always filled in to give zero row sums. Seek
+\[
+ B_\pm=I+u(q\pm vE),\qquad Em=0,\qquad Z_{ij}=\lambda_j E_{ij}\quad(i\ne j).
+\]
+In this proof $Z$ denotes the weighted displacement. Divide differences
+of covariances, cubics and fourth cumulants on distinct indices by
+$2uv,-4u^2v,4u^3v$, respectively. They are polynomials, even at zero,
+since a column product of order $d$ on distinct rows has at least $d-1$
+off-diagonal factors and the difference is odd in $v$. Their forms are
+\[
+ Z_{ij}+Z_{ji}+uR_{ij},\qquad
+ \mathcal T_i(Z,q)+uR_i,\qquad \mathcal K(Z,q)+v^2R_0+uR_* ,
+\]
+where the $R$'s are polynomial remainders and $R_{ij}=R_{ji}$.
+Let $P,A,J$ denote the three perfect matchings $(12)(34),(13)(24),(14)(23)$
+acting on labels. Index the triples by $D_i=\{i,Ai,Ji\}$. Directly expanding
+the terms with one diagonal factor gives
+\[
+\begin{aligned}
+ \mathcal T_i(Z,q)&=\sum_{(a,b,c)\text{ ordering }D_i} m_a Z_{ba}q_{ca},\\
+ \mathcal K(Z,q)&=\sum_i (3m_i^2-1)\sum_{j\ne i}Z_{ji}q_{ki}q_{\ell i},
+ \qquad \{k,\ell\}=V\setminus\{i,j\}.
+\end{aligned}
+\]
+The last product occurs once per ordered $i,j$. For example, a triple
+with diagonal in column $a$ contributes the linear term
+$m_a\lambda_a(E_{ba}q_{ca}+q_{ba}E_{ca})$ after division. Using a
+perturbation in all three off-diagonal positions in the fourth instead
+of just one accounts for the $v^2$ term. The only remainders needed
+below are polynomial because every product without an identity factor
+carries one more $u$.
+
+\smallskip
+\noindent\emph{An initial zero and its pivots.}
+Set $e_{ij}=\lambda_i\lambda_j/(m_j-m_i)$ off the diagonal.
+Let $Z^0$ and $Z^1$ multiply $e_{ij}$ by the matching weights
+$(0,1,-1)$ and $(1,0,-1)$, respectively, in order $P,A,J$.
+Both arrays are skew and both give $Em=0$, since the three weights sum
+to zero in each row. Put $q^0_{ji}=h_i|Z^0_{ji}|$ with $h_i>0$.
+The two cross entries of $Z^0$ in column $i$ have opposite signs, as
+$Ai,Ji$ lie on the same side of $i$. Thus
+\[
+ Z^0_{Ai,i}q^0_{Ji,i}+Z^0_{Ji,i}q^0_{Ai,i}=0.
+\]
+Partner entries vanish. These facts kill all triples and $\mathcal K$ and also
+every $q$ derivative of $\mathcal K$ there. For a partner derivative use the
+displayed cancellation. Choose $h_i>0$ so that
+\[
+ \kappa=\mathcal K(Z^1,q^0)=\sum_i(3m_i^2-1)e_{Pi,i}q^0_{Ai,i}q^0_{Ji,i}\ne0 .
+\]
+This is possible because the sum is linear in the independent $h_i^2$
+and at most two means have square $1/3$.
+
+For any four target values $d_i$ we can choose an affine array $W(d)$
+with $\mathcal T_i(Z^0,W(d))=d_i$, all partner entries positive at $d=0$.
+Start the partner entry of column $k$ at $1/\lambda_k$. If $m_i=0$,
+replace the one in column $Ai$ by $(1+d_i)/\lambda_{Ai}$.
+Indeed the partner coefficients in $\mathcal T_i$ are then
+$m_{Ai}Z^0_{i,Ai}=\lambda_{Ai}$ and $m_{Ji}Z^0_{i,Ji}=-\lambda_{Ji}$.
+There is at most one such zero mean. For each $m_i\ne0$ set
+$W_{Ai,i}$ to absorb the remaining discrepancy using its nonzero
+coefficient $m_i Z^0_{Ji,i}$. This cross entry affects no other triple,
+since every other occurrence would multiply a partner entry of $Z^0$.
+All unused cross entries may be zero.
+
+\smallskip
+\noindent\emph{One implicit function.}
+Introduce small parameters $\sigma,z$ and
+put $v=\sigma^2,\ u=\sigma^2z$. Use controls consisting of a skew array $C$, a
+scalar $\alpha$ and four numbers $b_i$. For $D_i'=-\sum_{j\ne i}C_{ij}$ set
+\[
+ \widehat C_{ij}=C_{ij}+(D_i'+D_j')/2-\textstyle\sum_k D_k'/6
+ \qquad(i\ne j).
+\]
+This adds a symmetric correction giving zero off-diagonal row sums.
+Indeed the correction in row $i$ sums to
+$(2D_i'+\sum_kD_k')/2-3\sum_kD_k'/6=D_i'$. Take
+\[
+ Z_{ij}=Z^0_{ij}+\sigma\alpha Z^1_{ij}+\sigma^2e_{ij}\widehat C_{ij},\qquad
+ q=q^0+\sigma W\bigl(b-\alpha \mathcal T(Z^1,q^0)\bigr).
+\]
+Here $\mathcal T$ collects the four triples. This gives $Em=0$ exactly, since
+$E_{ij}(m_j-m_i)$ is $\lambda_i$ times the corresponding combination
+of matching weights and corrected entries. Moreover
+$Z_{ij}+Z_{ji}=2\sigma^2e_{ij}C_{ij}$.
+
+Divide the six pair equations once more by $2\sigma^2e_{ij}$ for $i<j$,
+the fourth by $\sigma\kappa$ and the four triples by $\sigma$.
+They extend polynomially. Write $W=W(b-\alpha \mathcal T(Z^1,q^0))$ locally.
+At $\sigma=0$, including arbitrary $z$, the eleven values in this order are
+\[
+ \left(C_{ij}+\frac{zR_{ij}|_{\sigma=0}}{2e_{ij}}\right)_{i<j},\qquad
+ \frac{\alpha\kappa+\partial_q\mathcal K(Z^0,q^0)[W]}{\kappa}=\alpha,\qquad
+ \alpha \mathcal T(Z^1,q^0)+\mathcal T(Z^0,W)=b .
+\]
+Indeed $u=\sigma^2z$ and $v^2=\sigma^4$ contribute nothing to the two linear
+coefficients, while the pair remainder survives division by $\sigma^2$.
+At $z=0$ the displayed vector is the control itself.
+Thus there are eleven equations for six pair corrections, one scalar
+and four triple corrections. The control derivative is the identity.
+The implicit function
+theorem gives simultaneous exact zeros with all controls tending to zero.
+
+First fix sufficiently small $\sigma>0$, hence $v$. Cross entries of $q$
+stay positive and partner entries are bounded below by a positive
+constant times $\sigma$, while $vE=O(\sigma^2)$. Next take $z>0$ sufficiently small
+depending on $\sigma$. Both inverses have off-diagonal entries
+$-u(q_{ij}\pm vE_{ij})+O(u^2)<0$ and diagonals tending to one.
+They meet the cap and the neighborhood requirement. Inverse normalization
+makes both call matrices tend to zero. The channels differ
+since $Z^0\ne0$. Thus all the square-free moments, hence the answer
+laws, coincide. In larger size isolate this block and let the remaining
+labels stop. With any tie use the isolated pair from
+Proposition~\ref{pr:second}, whose edge can also be arbitrarily small.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:diagram}]
+Propositions~\ref{pr:fair} and~\ref{pr:second} settle the rows with ties
+and both two-label rows. For three distinct means any repeat-free list
+has length at most three. Lemma~\ref{lem:first} and
+Proposition~\ref{pr:third} therefore settle all repeat-free budgets there.
+For $n\ge4$, Theorem~\ref{th:four} forces a repeat and
+Proposition~\ref{pr:second} forces at least three runs. The fair-label
+criterion supplies the remaining bounds. Allowing more runs or repetitions
+preserves identification.
+\end{proof}
+
+\Needspace{21\baselineskip}
+\section{A specified causal decision}\label{sec:decision}
+
+For the rest of the paper $i$ is a fixed command label, $j\ne i$ a fixed
+outcome and $\zeta$ a price. Replace every invocation at $i$ by the same
+constant, either $+1$ at cost $\zeta$ or $-1$ for free. A positive return at
+$j$ pays one. Couple the two experiments up to first entry at $i$.
+The difference in expected net payoff is $H_{ji}-\zeta$, without conditioning
+on any baseline proposal. We ask for its sign, distinguishing equality.
+The decision equivalence below is formalized in Lean. The subsequent
+sampling results have written proofs.
+
+\begin{theorem}[Decisions with repeats, Lean]\label{th:decision}
+For $n\ge4$, $0<\zeta<p$ and $r\ge2$, the following are necessary and
+sufficient for the passive data to determine the sign. Use the first
+applicable row.
+\begin{center}
+\normalfont
+\begin{tabular}{@{}ll@{}}
+\toprule
+Means and specified pair & Condition within $r\ge2$\\
+\midrule
+All means outside $i$ equal $m_0\ne m_i$ & $t\ge1$\\
+At least three fair labels, both $i,j$ fair & $t\ge4,\ r\ge3$\\
+At least three fair labels, $i$ fair and $j$ biased & $t\ge4$\\
+All other cases & $t\ge3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row also works for $r=1$ (written; immediate from the singleton means). In every excluded case within the
+table there are two fits with opposite strict signs.
+\end{theorem}
+\begin{proof}
+In the first row, called the \emph{one-run exception} below,
+$B_{xi}=(v_x-m_0)/(m_i-m_0)$ gives the entire command column.
+With no observations a single edge $j\to i$ can be chosen on either
+side of $\zeta$. Proposition~\ref{pr:fair} supplies all other upper bounds
+except the third row. In particular, for a biased command the cubic
+recovers the column regardless of the number of fair labels.
+
+\smallskip
+\noindent\emph{A biased outcome saves one repetition.}
+Subtract the known biased contributions from the covariance and fourth
+cumulant, dividing the latter residual by $-2$. For $F$ the matrix of fair
+columns this gives $G_F=FF\T$ and the allowed entries of
+$\mathcal F=\sum_h \col F h^{\otimes4}$. The fair-index rows of $F$ form a basis
+by positivity of principal minors. Their Gram matrix therefore gives the
+expansion coefficients of every biased row in this basis.
+
+We recover every fourth entry containing $j$. For $jjjk$, $k\ne j$,
+expand one occurrence of the biased $j$ in the basis. The resulting
+multiplicities are at most two. A tripled biased $k$ is treated the same
+way. For a fair $k$, let $W$ be the inverse of the fair principal block
+of $G_F$, extended by zeros. Then $F\T W F=I$ and
+\[
+ \sum_{a,b} W_{ab}(\mathcal F)_{jkab}=(G_F)_{jk}.
+\]
+Since $W$ is supported on fair rows and columns, no $jjjk$ term occurs.
+The only missing term in this sum is $jkkk$, with coefficient $W_{kk}>0$.
+Finally expand once in $jjjj$.
+
+Another fit has $F'=FO$ for an orthogonal $O$ by equality of the Grams
+and full column rank. Applying a left inverse of $F$ and its transpose
+to the last two modes of each recovered slice gives
+\[
+ \diag(F_{jh}F_{kh})O=O\diag(F'_{jh}F'_{kh})\quad\text{for every }k.
+\]
+At $O_{ha}\ne0$ take $k=j$ first. If $F_{jh}>0$, the positive entries
+at $j$ coincide, then every entry of the two columns coincides. Their
+peaks give $h=a$. The reverse argument handles a positive entry in $F'$.
+Thus the hit at a zero entry is zero in both fits, and a positive entry
+comes with its entire column.
+
+\smallskip
+\noindent\emph{Price-centered rotations.}
+Outside the exception there is a generator $\Omega$ with
+\[
+ \Omega\one=\Omega m=0,\qquad \Omega\Lambda+\Lambda \Omega\T=0,\qquad \col \Omega i\ne0.
+\]
+Take $\Omega=\Lambda^{1/2}S\Lambda^{-1/2}$ for a skew rotation generator on
+the complement of the span of $\Lambda^{-1/2}\one,\Lambda^{-1/2}m$,
+zero on that span. The complement has dimension at least two.
+The projection of the $i$th coordinate vector onto it vanishes exactly
+in the one-run exception, by checking coordinates outside $i$.
+Choose the plane through the nonzero projection. For a fair command with
+at least three fair labels one may instead rotate in the fair coordinates
+perpendicular to their constant vector. This also preserves every cubic,
+since the biased columns stay fixed.
+
+At $H_{ji}=\zeta$ the derivative of the hit along $B\exp(\theta \Omega)$ is
+$(B_j-\zeta B_i)\col \Omega i/B_{ii}$. Start with just $j\to i$ at rate $\zeta$.
+If $\Omega_{ji}=0$, also send a small weight from $j$ to some $k$ with
+$\Omega_{ki}\ne0$. In either case the derivative is nonzero, as
+$\Omega_{ii}=0$. Add small positive weights to every missing off-diagonal,
+readjusting $Q_{ji}$ to keep the hit at $\zeta$. This is possible with slack
+by continuity and the unit derivative of the hit in $Q_{ji}$ at the
+starting routing. The nonzero rotation derivative persists. Small opposite
+rotations now straddle $\zeta$ and are feasible, preserving means and all
+covariances, and also all cubics in the fair-block case.
+Finally, for fair $i,j$ in a fair triple use the two cycles from
+Proposition~\ref{pr:fair} with $\zeta<q<\min(p,\sqrt \zeta)$. Their hits are
+$q$ and $q^2$. This also rules out $r=2$ at any total budget in that row.
+\end{proof}
+
+The dimension restriction comes from the converse (written). With three labels
+and nonconstant means the complement used for rotation has dimension
+one. Indeed Proposition~\ref{pr:second} gives routing recovery already at
+$(2,2)$ in that case. With a common nonzero mean at three labels the
+complement is two-dimensional, so the same price-centered rotation
+gives the $(3,2)$ cutoff for decisions with repeats. With three fair
+labels the cycles and Proposition~\ref{pr:fair} give $(4,3)$.
+
+\begin{proposition}[Three labels with a tie, written]\label{pr:tie}
+Let the labels be $i,j,k$ and $0<\zeta<p<1$. With exactly two
+equal means the minimal decision budgets are as follows.
+\begin{itemize}
+\item If $m_j=m_k$, the minimum is $(1,1)$.
+\item If $m_i=m_j$, the minimum is $(2,2)$.
+\item If $m_i=m_k$ and $p<1/2$, put $\zeta_\dagger=p/[2(1-p)]$.
+The minimum is $(2,1)$ for $\zeta>\zeta_\dagger$ and $(2,2)$
+for $\zeta\le\zeta_\dagger$. At equality, repeat-free data can confuse
+indifference with a loss.
+\item If $m_i=m_k$ and $p\ge1/2$, the minimum is $(2,2)$.
+\end{itemize}
+In the cases requiring a repeat, except at the indicated boundary,
+all repeat-free data allow opposite strict signs.
+\end{proposition}
+\begin{proof}
+In all four cases $(2,2)$ recovers the entire routing. When $m_j=m_k$
+apply the one-run formula. With no data the edge $j\to i$ can lie on
+either side of the price. When $m_i=m_j$, reverse a single edge of
+weight $q\in(\zeta,p)$ between $i,j$. This preserves the repeat-free
+law by the isolated pair argument and switches the hit between $q$
+and zero.
+
+Now suppose $m_i=m_k\ne m_j$. Routing one edge of weight $q$ from
+$j$ to either tied label gives identical singleton laws and hits $q,0$.
+For two distinct roots, the singleton formula applied to label $j$
+determines $\col B j$, hence $s_x=1-B_{xj}=B_{xi}+B_{xk}$. Put
+$d'_x=B_{xi}-B_{xk}$. Subtraction in the observed covariances gives
+\[
+ G_{xy}-\lambda_jB_{xj}B_{yj}
+ =\tfrac12\lambda_i(s_xs_y+d'_xd'_y)\qquad(x\ne y).
+\]
+For $p<1/2$, $d'_i>0>d'_k$ since a diagonal is at least $1-p$.
+If $d'_j\ne0$, the three products determine
+$(d'_i)^2=(d'_id'_j)(d'_id'_k)/(d'_jd'_k)$ and then all three
+differences with their signs. Otherwise all fits have $d'_j=0$,
+and $s_j\le p$, giving
+$H_{ji}=s_j/(2B_{ii})\le\zeta_\dagger$.
+Thus two distinct roots suffice strictly above this price.
+
+For necessity take a closed block on $i,k$ with stopping rows
+$(1-x,x),(y,1-y)$. Its call weights are $x/(1-y),y/(1-x)$ by the
+first step. For $p<1/2$ and $\zeta<\zeta_\dagger$, choose $x<p$ close
+enough to $p$ that $M=2\zeta(1-x)<p$. For $p\ge1/2$ choose $x<1/2$
+close enough to $1/2$ to get the same strict inequality, possible since
+$\zeta<p$. In either case take $x>0$ and $y>0$ sufficiently small for
+$y<1/2$ and both call weights to have slack. At $j$ stop with probability
+$1-M$ and call the block with probability $M$, mixing the two rows
+to $(1/2,1/2)$. This is possible since $y<1/2<1-x$.
+
+Fix $M$ and vary $x$ locally in both directions, solving for $y$ to keep
+$(1-2x)(1-2y)$ constant. Strict inequalities persist. The column at $j$
+and both tied-column sums stay fixed. The overlap
+$(1-x)y+x(1-y)$ stays fixed as well, so all distinct covariances match.
+In the distinct cubic the two varying products have the same coefficient
+$-2m_i\lambda_i M/2$ and sum, before multiplication, to that overlap.
+These moments determine all repeat-free words. But
+$H_{ji}=M/[2(1-x)]$ crosses $\zeta$. Finally at $p<1/2$ take $M=p$
+and $(x,y)=(p,0),(0,p)$. Both mixtures remain feasible and give the
+same overlap. Their hits are $\zeta_\dagger$ and $p/2$, as claimed.
+\end{proof}
+
+For completeness (written), with three distinct means and repeats permitted,
+$(2,2)$ suffices and one run fails at every interior price. Let only $j$
+call, assigning weights $\zeta$ to $i$ and $a\in(0,p-\zeta)$ to $k$.
+Change the two weights by $\theta$ and
+$-\theta(m_i-m_j)/(m_k-m_j)$. Either small sign of $\theta$ is legal
+and preserves all means, while $H_{ji}=\zeta+\theta$.
+
+\section{Fresh episodes and passive rates}\label{sec:passive}
+
+Fix $0<\zeta<1$ and $0<\alpha\le1/4$. A rule must report a sign with
+unconditional error at most $\alpha$ at \emph{each} routing in the two
+closed classes $H_{ji}\ge \zeta+\eps$ and $H_{ji}\le \zeta-\eps$.
+Let $N_*$ be the least hard cap on fresh episodes for such a rule, or
+infinity if impossible. Count the first installation if used. The rule
+returns a decision on every transcript. Roots and stopping can adapt
+within and across episodes. The two run caps hold on every path, including
+null paths. Resets are independent. One independent private seed may
+control everything, including a binary decoder (outside the two classes
+either answer is allowed). We require only that its two
+conditional output probabilities be measurable up to null sets in each
+world. We charge neither computation nor internal calls. Put
+$\cost=\eps^{-2}\log(1/\alpha)$, with natural logarithms.
+
+\Needspace{15\baselineskip}
+\begin{theorem}[Passive rates, written]\label{th:rates}
+Fix $n\ge6$, the interior means, $i,j,\zeta$. There are numbers
+$\tau_0,\eps_0>0$ depending only on these fixed inputs such that, for
+\[
+ 0<\tau\le\tau_0,\quad 0<\eps\le\eps_0,\quad 0<\alpha\le1/4,
+\]
+the following rows give $N_*=\Theta_{n,m,\zeta}(\tau^{-d}\cost)$ at $(4,3)$
+and also at the indicated budget. Use the first applicable row.
+\begin{center}
+\normalfont
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Condition & $d$ & Sufficient budget\\
+\midrule
+One-run exception & 2 & $(1,1)$\\
+Biased $i$, or fair $i$ with at most two fair labels & 6 & $(3,2)$\\
+Fair $i$ with at least three fair labels & 8 & $(4,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each lower bound holds at every fixed finite total cap, with a constant
+also allowed to depend on that cap. When $i,j$ and a third label are
+fair, the power-eight row extends to $n=5$ because the lower bound uses
+only this triple and two anchors of arbitrary interior means.
+\end{theorem}
+
+\noindent
+There is no required relation between $\eps$ and $\tau$. The constants
+need not be uniform as a mean approaches zero or an endpoint, or as the
+price changes. A rate at a given budget applies
+to any larger fixed budget, with constants allowed to depend on the
+total cap, by ignoring extra observations for the upper bound.
+For a fair command with exactly two fair labels, Lemma~\ref{lem:two} in
+Appendix~\ref{app:two} supplies the power-six upper bound. For a fair command, biased
+outcome and at least three fair labels, Theorem~\ref{th:decision} gives
+identification at $(4,2)$. The sharp rate there remains open. The
+basis expansion in that proof has no uniform conditioning guarantee as
+$\tau$ decreases.
+
+\subsection{Stability at the observed moments}
+
+\begin{lemma}[Recovering columns from noisy slices, written]\label{lem:stability}
+Let all legal product means for $B,C$ differ by at most $\delta$.
+At $(3,2)$ the hit error for a biased command or a unique fair command is
+$O_{n,m}(\delta/\tau^3)$. At $(4,3)$ every fair command has hit error
+$O_{n,m}(\delta/\tau^4)$.
+\end{lemma}
+
+To see where the powers arise, transforming two modes by $B^{-1}$
+costs $\tau^{-2}$. The trace then controls the unobserved entry.
+The cubic compares columns linearly, whereas the fourth cumulant
+compares their squares. Conversion to hits costs another $\tau^{-1}$
+or $\tau^{-2}$, respectively. Appendix~\ref{app:passiveproof}
+gives the proof with uniform constants.
+
+\begin{proof}[Proof of Theorem~\ref{th:rates}]
+We first give the upper construction. The matching lower bounds follow
+from the three pairs and the common word estimate in
+Section~\ref{app:pairs}, via Lemma~\ref{lem:test}. The permissible
+rectangle is the intersection of their positive ranges and the
+small-error ranges below. Each construction uses a fixed block and
+a compact interval of perturbations chosen before $\tau,\eps$.
+
+\smallskip
+\noindent\emph{Upper bounds.}
+In the one-run exception the singleton formula and $B_{ii}\ge\tau$ give
+hit error $O_m(\delta/\tau)$. For a fair command with exactly two fair
+labels use Lemma~\ref{lem:two}, which gives $O_{n,m}(\delta/\tau^3)$.
+In all remaining cases apply Lemma~\ref{lem:stability}.
+Estimate each of the finitely many required product means with independent
+episodes and fit a routing minimizing the maximum discrepancy. The parameter
+set is compact, channels vary continuously, and the finite count vectors
+permit deterministic tie breaking. If every empirical error is at most
+$\eta$, true and fitted moments differ by at most $2\eta$. Choose $\eta$
+a sufficiently small constant times $\eps\tau^{d/2}$ to obtain hit error
+strictly below $\eps$. For $d_0$ measured products take
+$\ceil{2\eta^{-2}\log(2d_0/\alpha)}$ independent episodes per product.
+Hoeffding's inequality \cite{hoe} for signed variables and a union bound
+give failure probability at most $2d_0\exp(-N_{\rm per}\eta^2/2)\le\alpha$.
+\end{proof}
+
+\subsection{Lower bounds against adaptive experiments}\label{sec:passivelower}
+
+\begin{lemma}[Testing an adaptive rule, written]\label{lem:test}
+Fix a pair of routings on opposite closed margins. Suppose every permitted
+one-episode tree at a fixed seed and common past has leaf-law divergence
+$\KL(P_+\Vert P_-)\le I_0$. Any successful cap $N$ satisfies
+$NI_0\ge\frac14\log(1/\alpha)$.
+\end{lemma}
+\begin{proof}
+This is the binary change-of-measure argument of Kaufmann, Capp\'e
+and Garivier \cite[Lemma~1]{kcg} and the fundamental inequality of
+Garivier, M\'enard and Stoltz \cite[inequality~(6)]{gms}, applied
+with an entire episode tree as an experiment. We spell it out to allow
+randomized decoding and adaptive stopping within each episode.
+A leaf specifies the roots and answers along its path. Its probability
+is the fixed word probability from Section~\ref{sec:diagram}, since all
+preceding choices on that path are determined. Conditioning on selection
+of the list could already reveal an earlier bit. Pad early exit by empty
+episodes. Independent resets and the finite chain rule bound divergence
+at a fixed seed by $NI_0$. Map first to the binary decision, then use
+joint convexity of binary relative entropy on the two measurable output
+probabilities to average over the seed. Their averages are at least
+$1-\alpha$ and at most $\alpha$, respectively. Thus
+$NI_0\ge(1-2\alpha)\log((1-\alpha)/\alpha)\ge\frac14\log(1/\alpha)$.
+\end{proof}
+
+For the passive lower bounds, put the decision inside a block that
+usually exits to two common anchors before returning its own sign.
+Each use of a block sign contributes a factor $\tau$. Rotations match
+the first two moments of the block, and on a fair triple they also
+match the third. Thus even the most informative word has probability
+gap of order at most $\eps\tau^3$ or $\eps\tau^4$, respectively.
+The anchors keep each possible word away from zero, so testing costs
+the inverse \emph{squared} gap. Section~\ref{app:pairs} constructs
+the blocks, including the one-run case, and proves the uniform word
+and information bounds.
+
+\section{Adding interventions}\label{sec:menus}
+
+A \emph{menu} always includes passive operation. Before any answers in
+an episode the observer may instead choose one allowed set $J$ and assign
+one constant sign per member. These settings apply on every visit until
+reset. The other signs keep their product law. The choice can use previous
+episodes and the private seed. Write $A^J_{x\ell}$ for the probability
+of first entering $J$ at $\ell$ from $x$. Flipping just $\ell$ from
+minus to plus adds $A^J_{x\ell}$ to the positive-answer probability,
+since the walks before entry are unchanged. A cut covers $(x,\ell)$ if
+it leaves $x$ free and forces $\ell$.
+
+\Needspace{19\baselineskip}
+\subsection{A finite test for any fixed menu}
+
+\begin{theorem}[Square-root separation, written]\label{th:cells}
+Fix the size, means, price, caps and finite menu. List the $M$ fixed
+experiments, including all assignments and allowed ordered lists,
+and all $D_0$ answer cells across those experiments. If both promise
+classes are inhabited set
+\[
+ f=\min_{H^+_{ji}\ge \zeta+\eps,\ H^-_{ji}\le \zeta-\eps}
+       \max_{\text{cell }a}|\sqrt{P^+_a}-\sqrt{P^-_a}|.
+\]
+The minimum ranges over pairs of legal routings. If $f=0$ no finite cap
+suffices. If $f>0$ the cap is finite, and for $2^{t-1}f^2\le1/2$,
+\begin{equation}\label{eq:cell}
+ \frac{\log(1/\alpha)}{10\cdot 2^t f^2}
+ \ \le N_* \le\
+ M\ceil{9f^{-2}\log(2D_0/\alpha)} .
+\end{equation}
+The upper bound needs no smallness condition. A known empty promise side
+costs zero.
+\end{theorem}
+\begin{proof}
+Continuity on compact sets gives attainment. At zero every adaptive leaf
+has the same probability for this pair. Iterating at common histories
+gives identical output laws. Otherwise the affinity $\sum_a\sqrt{P_aQ_a}$
+of each one-episode tree for the minimizing pair is at least
+$1-2^{t-1}f^2$, by the sum of squared square-root gaps over at most
+$2^t$ leaves. Multiply this lower bound across resets by conditioning
+on the common history at each node, padding early exits. Mapping to
+the binary output only increases affinity by Cauchy--Schwarz, and joint
+concavity permits the same seed averaging as in Lemma~\ref{lem:test}.
+The final affinity is at most $2\sqrt{\alpha(1-\alpha)}$. Its negative
+log is at least $\log(1/\alpha)/10$ (the difference decreases up to
+$1/4$ and is positive there). Use $-\log(1-u)\le2u$ for $u\le1/2$.
+
+For an empirical frequency $\widehat q$ from $N$ independent trials,
+binomial Chernoff gives
+$\Pr(|\sqrt{\widehat q}-\sqrt q|\ge s)\le2\exp(-Ns^2)$ for $s>0$.
+Indeed binary relative entropy dominates minus twice the log affinity
+by Jensen's inequality, hence the sum of squared square-root differences.
+Apply this at the two tail endpoints, dropping impossible tails.
+Sample each experiment separately and take $s=f/3$. On simultaneous
+success the closer promise class in this metric is correct by the triangle
+inequality. A union bound gives \eqref{eq:cell}.
+\end{proof}
+
+\subsection{One cut, then coverage, then the command}
+
+\begin{theorem}[A nested menu for general means, written]\label{th:nested}
+For $n\ge6$ use the assumptions and small rectangle of
+Theorem~\ref{th:rates} at $(4,3)$. Starting passive, add only $V\setminus\{i\}$, then also all
+$V\setminus\{x\}$ for $x\ne i$, finally also $\{i\}$. The entries of
+Table~\ref{tab:nested} are exponents $d$ in
+$N_*=\Theta_{n,m,\zeta}(\tau^{-d}\cost)$, using the first applicable row.
+The passive exponent for a fair command with exactly two fair labels
+uses Lemma~\ref{lem:two}.
+\end{theorem}
+\begin{table}[ht]
+\centering
+\caption{General means, $n\ge6$. Each addition keeps all earlier options.}
+\label{tab:nested}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Passive & One cut & All complements & Add $\{i\}$\\
+\midrule
+One-run exception & 2 & 2 & 1 & 0\\
+Biased $i$, or fair $i$ with at most two fair labels & 6 & 4 & 1 & 0\\
+Fair $i$ with at least three fair labels & 8 & 4 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{th:nested}]
+Theorem~\ref{th:rates} gives the passive column. The incoming-coverage
+and command arguments in Appendix~\ref{app:menus} work for
+arbitrary interior means and supply the last two columns. Indeed each
+complement leaving $x\ne i$ free covers $(x,i)$, and until the final
+addition no available cut is $\{i\}$. It remains to prove the one-cut column.
+The cut $V\setminus\{i\}$ leaves just $i$ free. One-root contrasts there
+give the entire row $Q_i$. Compare channels $B,C$ with passive covariance
+errors and entrywise errors in this call row at most $\delta$. Put
+$L=e_i\T C^{-1}$ with $e_i$ the coordinate vector. For $h\ne i$,
+$|L\col B h|\le n\delta/\tau$ by the first step at $i$ and the inverse
+row formula. As $\lambda_i\col C i=G_C L\T$, replacing $G_C$ by $G_B$
+costs at most $2\delta/\tau$ per coordinate. Dropping all $h\ne i$ in
+$G_B L\T$ costs at most $n\delta/\tau$ by the probability row sums.
+The remaining multiple of $\col B i$ cancels on subtracting
+$H^B_{ji}$ times coordinate $i$ from coordinate $j$. Consequently the hit
+error is at most $(4+2n)\delta/(\lambda_i\tau^2)$.
+Estimate one-root probabilities and passive means and pairs, including
+repeats. Covariance and contrast errors are bounded by constant multiples
+of those errors. The fit from Theorem~\ref{th:rates} yields power four.
+In the one-run exception the passive estimate already gives power two.
+
+For a matching pair let $y$ be another label. Outside the exception,
+choose $m_y\ne m_j$ if possible. Otherwise all means are equal.
+The labels outside $\{i,j,y\}$ each stop with probability $1/2$ and
+otherwise call a uniformly chosen different outside label. Let $Z$ be
+the average of their conditional means. Both $i,y$ stop with probability
+$\tau$ and otherwise call a uniform outside label. At $j$ call $i,y$
+with probabilities $h=\zeta\pm\eps,b(h)$, stop with probability
+$\tau(D-h-b(h))$ and send the remainder uniformly outside.
+Choose $b(\zeta)>0$ with $\zeta+b(\zeta)<1$ and $D>2$ fixed. These rows are legal
+for all sufficiently small $\tau,\eps$ if $b$ is affine with fixed slope.
+The hit is $h$ and
+\[
+ Y_j=(1-\tau D)Z+\tau[(D-h-b(h))S_j+hS_i+b(h)S_y].
+\]
+Use slope $-(m_i-m_j)/(m_y-m_j)$ if defined, zero for equal means.
+The bracket has constant expectation. Conditional on outside signs the
+linear term in every passive word difference therefore vanishes.
+To see the uniform bound, write the three free means as
+$Z+\tau(S_i-Z)$, $Z+\tau(S_y-Z)$ and $Z+\tau(\text{bracket}-DZ)$.
+The constant bit terms do not vary with $h$. The coefficient of $\tau$
+in the product uses the expectation of just one perturbation.
+On a fixed interval about $\zeta$, bound the perturbations in the bit
+probabilities and their derivatives by $M\ge1$. The terms of higher
+degree differ after averaging by at most
+$2\eps\tau^2\sum_{l=2}^4\binom4l lM^l$. In the exception the sum starts
+at one (take $b$ constant), giving $O(\tau\eps)$. A mixed assignment
+outside gives a fixed positive word floor, since every outside root can
+reach either sign and all three other roots have mixing mass bounded
+below. Under the cut the differing row is forced, so the laws coincide.
+Lemma~\ref{lem:test} gives the lower bounds.
+\end{proof}
+
+For comparison, change the first addition to the passive menu.
+In Table~\ref{tab:nested} that addition was one cut leaving only the command free.
+In the following fair-sign hierarchy it consists of $n-1$ separate
+singletons, none of them the command.
+
+\subsection{Explicit bounds for fair signs}\label{sec:explicit}
+\begin{theorem}[Fair-sign intervention hierarchy, written]\label{th:fairmenus}
+Let $n\ge5$, all signs fair, $(t,r)=(4,3)$ and $0<\zeta<1$. Put
+$u=\zeta/(1+\zeta)$, $s=1-2u$ and $A_0=1-u^2$. Take
+\[
+ 0<\tau\le s/2,\qquad
+ 0<\eps\le\min\{1,us/(4A_0),s^2/(8A_0)\},\quad 0<\alpha\le1/4.
+\]
+Starting passive, add all singletons except $\{i\}$, then also all
+$V\setminus\{x\}$ for $x\ne i$, finally also $\{i\}$. The powers of
+$1/\tau$ multiplying $\cost$ are $8,4,1,0$ respectively. More precisely,
+use $g=n-1$, $D=2n^2$, $\beta=2^{-7}(u/12)^4$,
+$D_p=n^2(n+1)/2$, $F=4(n-1)(19+18n)$ and
+$L_\zeta=A_0/[2s^2(1+u)^4]$. Table~\ref{tab:explicit} bounds $N_*$.
+Incoming coverage means every other label is covered into $i$.
+The last two rows hold for any menu satisfying the stated condition.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Fair signs, $n\ge5$. Multiply the lower column by $\cost$ only.}
+\label{tab:explicit}
+\small
+\setlength{\aboverulesep}{0.8ex}
+\setlength{\belowrulesep}{0.8ex}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Menu & Lower coefficient & Upper bound on episodes\\
+\midrule
+\rule{0pt}{3ex}Passive only
+ & $\dfrac{9\tau^{-8}}{16384L_\zeta^2}$
+ & $D_p\ceil{2F^2\tau^{-8}\eps^{-2}\log(2D_p/\alpha)}$\\[2.3ex]
+Exactly the other singletons
+ & $\dfrac{\beta\tau^{-4}}{262144}$
+ & $D\ceil{128\tau^{-4}\eps^{-2}\log(2D/\alpha)}$\\[2.3ex]
+Incoming coverage, no $\{i\}$
+ & $\dfrac{\zeta(1-\zeta)^4\tau^{-1}}{4096g^2}$
+ & $n^2\ceil{9(40n)^2\tau^{-1}\eps^{-2}\log(2n^2/\alpha)}$\\[2.3ex]
+$\{i\}$ available
+ & $\dfrac{\zeta(1-\zeta)}{128}$
+ & $\ceil{8(1-\zeta)\eps^{-2}\log(1/\alpha)}$\\[1ex]
+\bottomrule
+\end{tabular}
+\end{table}
+
+The passive row uses Proposition~\ref{pr:finite}. For the other rows,
+forcing an individual label gives a first-entry contrast. Covering
+the command by larger cuts gives a system of such contrasts, one
+transition row at a time. Its accumulated variance controls the power
+one in the third row. Appendix~\ref{app:menus} proves the table, including
+the general-mean cases used in Theorem~\ref{th:nested}.
+
+\begin{corollary}[Equal coverage, different costs, written]\label{cor:menus}
+Under Theorem~\ref{th:fairmenus}, compare all singletons with all
+complements of singletons. Both menus have $n$ nonempty cuts and cover
+each ordered pair exactly once. The latter requires a factor
+$\Theta_{n,\zeta}(1/\tau)$ more episodes for the same decision.
+\end{corollary}
+\begin{proof}
+For $(x,y)$ the unique witnesses are $\{y\}$ and $V\setminus\{x\}$.
+Only the first menu contains $\{i\}$. Apply the last two rows of
+Table~\ref{tab:explicit}.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item \textbf{Repeat-free decisions.} For a specified pair and arbitrary
+interior price, characterize the mean vectors and caps for which distinct
+roots determine the sign. A routing collision alone may leave both hits
+on the same side of the price. Proposition~\ref{pr:tie} also distinguishes
+loss from equality. Does every specified ordered pair in a four-label block with distinct
+means admit a strict reversal at each sufficiently small positive
+price, under identical repeat-free laws? Separately, is a generic
+four-label routing identifiable from the repeat-free data?
+\item \textbf{Smaller identifying budgets.} Determine sharp rates wherever
+a smaller budget already identifies the decision. In particular, for a
+fair command, biased outcome and at least three fair labels the exact
+$(4,2)$ recovery argument still needs a uniform stability estimate.
+In particular, can one prove an upper bound of order $\tau^{-10}\cost$
+there, and what exponent is optimal?
+\item \textbf{Dimension and price.} Find matching dependence on $n$ and
+$\zeta$, including prices approaching either endpoint and mean vectors
+approaching a tie. The constants for fixed means need not be uniform.
+\item \textbf{Intervention families.} Give a structural rule predicting
+the exponent from a menu. Coverage counts alone fail by
+Corollary~\ref{cor:menus}. A rarely observed answer can also change the
+information scale of a small probability difference. Determine the
+scope of the coverage gap for arbitrary means, the minimal dimensions
+and run caps for the menu rates, and price-uniform bounds when only
+the command singleton supplements passive observation.
+\end{enumerate}
+
+\begin{remark}[Piecewise powers, open classification]\label{rem:prep}
+For a fixed menu and fixed $n,m,\zeta,t,r$, the separation in
+Theorem~\ref{th:cells} is semialgebraic on the inhabited domain.
+Channel equations, square roots with nonnegative signs, the two margin
+inequalities and minimization all admit real polynomial descriptions
+with quantifiers. The preparation theorem for semialgebraic functions
+\cite[Theorem~4.1]{val} provides finite pieces with rational powers,
+centers and bounded units. This is a route to a classification in principle.
+We leave open an explicit piecewise-monomial classification in the original
+parameters $\tau,\eps$ and its interpretation in terms of interventions.
+In particular, can the centers be eliminated for two-sided comparison
+up to constants?
+\end{remark}
+
+\section{Related work}\label{sec:related}
+\begingroup
+\small
+
+\paragraph{What is observed.}
+The decision paper \cite{dec} develops the execution model, common-bias
+cutoff and fair triangle. Its fixed-$p$ margin result allows constants
+depending on $p$. A lower bound as $p$ varies at a fixed margin does
+not by itself yield a joint bound for independently small $\tau,\eps$.
+The construction in Appendix~\ref{app:fair} centers the same pair at
+the requested price throughout the rectangle. The design paper
+\cite{design} studies which sets can be forced. Here the labeled law is
+held fixed across fits. The two resources are the number of answers
+on a shared installation and the number of fresh installations.
+
+Repeated tosses expose moments of a latent Bernoulli parameter
+\cite{tis}. For the bit vector $U=(S+\one)/2$, the conditional positive-answer
+probabilities are $BU$. Kab\'an and Bingham use this convex linear Bernoulli
+link with continuous beta factors \cite{kb,kb2}. In the binary ICA
+model of Hyttinen, Barin-Pacela and Hyv\"arinen \cite[Theorem~1]{hyb},
+a two-row ambiguity can be accompanied by changes in the source parameters.
+Our tied pair has the same known sign law on both sides.
+
+The generic Bernoulli-product criterion of Allman, Matias and Rhodes
+\cite[Corollary~5]{all} would ask for $2\lceil\log_2(2^n)\rceil+1=2n+1$
+coordinates for $2^n$ free classes. A repeated binary root alone gives
+rank at most two in the feature matrix of Bonhomme, Jochmans and Robin
+\cite[Assumption~1]{bjo}. Even randomizing the roots independently and
+recording them leaves an obstruction to the grouped-sample criterion
+of Vandermeulen and Saitenmacher \cite[Theorem~4.1]{vs}.
+For root probabilities $\pi_x$ the component at installation $s$ assigns
+$(x,b)$ mass $\pi_x(1+b(Bs)_x)/2$. Opposite corners of any square face
+of the sign cube have equal pair sums. Thus the independence parameter
+is at most three and $2\cdot2^n-1\le(k-1)t$ fails for $n\ge3,t\le4$.
+Failure of a sufficient criterion in the larger model supplies no
+counterexample here.
+
+\paragraph{Incomplete tensors and source identification.}
+Schramm and Weitz \cite[Theorem~1.3]{sw} complete an order-$d$ tensor from
+multilinear entries under $4\mu r d/n<1$ for span dimension $r$ and
+incoherence $\mu$. For every full-rank channel the columns span
+$\R^n$, as do the vectors $Bs$ over the sign cube. Thus $r=n$ and
+every coordinate projection onto that span has squared length one,
+forcing $\mu\ge1$. The hypothesis fails even for an orthogonal channel.
+When some source cumulants vanish the corresponding lower-dimensional
+slice problem still has to recover the missing directions. At $(3,2)$
+we exploit mixed repetitions themselves.
+
+For complete slices, Afsari \cite[Theorem~2.4]{af} gives joint
+diagonalization up to scales and permutation with at most one vanishing
+source cumulant of the chosen order. Ribot, Seigal and Zwiernik
+\cite[Theorem~4.4]{rib} give the corresponding odd diagonal tensor
+criterion. Ordered third moments can label sources \cite{eloy},
+skewness and kurtosis can be combined \cite{vir}, and additional
+restrictions can resolve a remaining subspace \cite{gs}.
+Generic finite fibers for low-order moments of ICA mixtures
+\cite{sem} concern full moment tensors. Here the contraction fills
+unobserved entries and the row sums and orientation resolve two fair
+directions. Anderson and Rubin \cite[Theorem~5.5]{ar} explain the
+three-nonzero-loading criterion in one-factor analysis. Feasibility at a
+zero loading and the third-answer test give the two thresholds here.
+
+\paragraph{Feedback and labels.}
+The inverse test specializes classical results on matrices with
+nonpositive off-diagonals \cite[Theorem~(4,3)]{fp} and potential matrices
+\cite[Definition~1.1]{dl}. The rank split in Proposition~\ref{pr:second}
+is the proper-rotation calculation of \cite{um,ms}, applied to two
+fixed vectors. Permutation and inverse-diagonal normalization appear
+in LiNGAM \cite{sh}. Lacerda et al.\ \cite[Theorem~6]{lac} isolate
+the stable choice among cyclic ICA alternatives for disjoint cycles.
+Hyv\"arinen and Smith \cite[Theorem~3]{hy} exploit bounds on the
+coefficients and spectral radius for full-vector identification.
+Misiakos and P\"uschel \cite{mi} study the contraction of cycles through
+the spectral radius of the absolute adjacency matrix. Our row bound
+implies this contraction, but the linear signal $BS$ is hidden even
+when all labels are queried once.
+In particular Drton et al.\ \cite[Theorem~4.11, equation~(9)]{dr}
+recover coefficients on root cycles using repeated indices, including
+$t_{uuw}$ and $t_{uuu}$. A single binary return at $u$ cannot supply
+those entries. Higher cumulants also identify effects with proxies in
+acyclic latent-variable models \cite{ca}. Observing steady-state opinions
+or recurrence matrices \cite{wai,wu} gives different information about
+a network.
+
+\paragraph{Intervention rights and statistical cost.}
+Hyttinen, Eberhardt and Hoyer's pair condition
+\cite[Theorem~15]{heh} concerns cyclic linear systems with covariance
+observations. H\"utter and Rigollet \cite{hr} study estimation from
+Gaussian vectors. Their ordered-pair redundancy is one for both menus
+of Corollary~\ref{cor:menus}. Both menus identify the routing by
+one-root experiments \cite{design}. In the singleton menu the contrast
+at command $i$ directly measures the hit $H_{ji}$. In the complement
+menu the corresponding contrast leaving $j$ free measures the direct
+call weight $Q_{ji}$.
+Distinct intervention patterns can recover
+a DAG from covariance matrices \cite[Theorem~2.6]{ou}. Covariance
+differences under shifts can reveal feedback \cite{bk}. Latent causal
+representations can also be learned from intervention environments
+\cite{squ,li}. Our assigned constants change the walk itself and
+we only sample terminal bits.
+
+Graph separation, intervention size and purchase costs
+\cite{sha,kok,ak} concern which experiments to perform. Surrogate
+experiments \cite{bp} ask when other targets suffice to identify a
+given effect. Here passive data already identify at $(4,3)$.
+Sample requirements can depend on the intervention target \cite{zo},
+on tests of local laws \cite{ace} or on optimal information allocation
+\cite{el}. Bayesian learning from mixed data \cite{lung}, regret in
+causal bandits \cite{var} and selecting an estimation formula by its
+asymptotic variance \cite{mal} use different loss criteria. Even minimal
+dynamic network designs can have quite different precision
+\cite[Section~4.1]{mb}. We compare worst-case hard episode caps for the
+same sign decision.
+
+\paragraph{Why the exponents vary.}
+Rare configurations can cost an inverse probability in atomic-effect
+estimation \cite[Theorem~2.6]{bh}. Stochastic shortest-path planning
+with a generative model has a linear horizon term in a bounded-value
+regime \cite[Theorem~3]{ch}. The auxiliary chain here has horizon at
+most $1/\tau$, but its transitions are latent. The variance calculation
+recovers that power from assignment contrasts.
+In Gaussian orbit recovery, matching moments through degree $d-1$
+can give divergence of order at most $\sigma^{-2d}$ at noise scale
+$\sigma$ \cite[Proposition~6.9]{ba}. Multireference alignment exhibits
+a sixth power \cite[Theorem~3.1]{pe}, and changing the shift law can make
+two moments sufficient \cite[Theorem~IV.1]{ab}. Weak coefficients
+also produce distinct rate regimes in bivariate LiNGAM \cite{jin}.
+Here the hit remains near a fixed positive price. For the lower bounds
+a small moment discrepancy must translate into low information even
+on adaptive paths. In the other-singletons proof the mixing anchors
+protect every compatible answer word. In the passive triangle only
+the changing words need a floor, and their multiplicities already
+exhaust the four runs. The upper bounds separately require a uniform
+inverse estimate.
+
+\endgroup
+\clearpage
+\section{Interface map and reproducible example}\label{sec:interface}
+
+Import \nolinkurl{PolicyIdentification}. Names in Table~\ref{tab:map}
+are relative to \nolinkurl{PolicyIdentification.Hetero} unless prefixed
+by \nolinkurl{Routing.} or marked with a dagger, in which case they are
+relative to \nolinkurl{PolicyIdentification}. A Lean entry records the
+result formalized, while the exposition may use a different proof.
+The decision equivalence concerns the sign of a hit minus the price.
+The rate bounds are written arguments. Three matrix steps of the
+passive appendix also have Lean proofs.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.04}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.38\linewidth}
+                     >{\raggedright\arraybackslash}p{.59\linewidth}@{}}
+\caption{Claims and formal interfaces.}\label{tab:map}\\
+\toprule
+Claim & Lean declarations or status\\
+\midrule
+\endfirsthead
+\toprule
+Claim & Lean declarations or status (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Labeled product law, budgets &
+\nolinkurl{law_means_and_full_support}, \nolinkurl{LawAgree},
+\nolinkurl{IdentifiesAt}, \nolinkurl{IdentifiesAt.mono}\\
+Independent blocks &
+\nolinkurl{law_mass_sumAlong}, \nolinkurl{episode_sumAlong},
+\nolinkurl{LawAgree.sumAlong}\\
+Theorem~\ref{th:diagram}. Entire table & \nolinkurl{routing_diagram}\\
+Proposition~\ref{pr:fair}. Fair-label criterion &
+\nolinkurl{LawAgree.biased_column_eq}, \nolinkurl{identifiesAt_three_two_iff},
+\nolinkurl{identifiesAt_four_three}, \nolinkurl{identifiesAt_iff_of_three_fair}\\
+Proposition~\ref{pr:second}. Two labels and ties &
+\nolinkurl{two_distinct_iff}, \nolinkurl{two_equal_iff},
+\nolinkurl{tie_counterexample}\\
+Three labels, single runs and second moments &
+\nolinkurl{not_identifiesAt_one_of_three_labels},
+\nolinkurl{identifiesAt_two_two_of_nonconstant},
+\nolinkurl{three_tie_iff}, \nolinkurl{common_three_iff}\\
+Lemma~\ref{lem:first}. Products and orientation &
+\nolinkurl{pstar}, \nolinkurl{identifiesAt_two_one_iff},
+\nolinkurl{Routing.det_channel_pos}, \nolinkurl{Routing.channel_reflection_ne}\\
+Lemma~\ref{lem:mid}. Fixed row, midpoint, \eqref{eq:pair} &
+\nolinkurl{exists_common_zero}, \nolinkurl{Routing.exists_channel_midpoint},
+\nolinkurl{lawAgree_three_one_iff}, \nolinkurl{exists_rowWitness}\\
+Proposition~\ref{pr:third}. Second threshold &
+\nolinkurl{endpointOdds}, \nolinkurl{pstar2}, \nolinkurl{exists_strict_endpoint},
+\nolinkurl{identifiesAt_three_one_iff}\\
+Three distinct means, Example~\ref{ex:window} &
+\nolinkurl{pstar_le_pstar2}, \nolinkurl{three_distinct_iff},
+\nolinkurl{thresholds_example}. Coincidence at $b=0$ follows by substitution (written).\\
+Proposition~\ref{pr:ceilings}. Universal bounds &
+\nolinkurl{threshold_ceilings}. Sharpness by limits (written).\\
+Theorem~\ref{th:four}. Four-label construction &
+\nolinkurl{Four.velocity_tri}, \nolinkurl{Four.system_zero},
+\nolinkurl{Four.exists_controls}, \nolinkurl{four_repeat_free_near_one}\\
+Four or more labels &
+\nolinkurl{second_order_counterexample}, \nolinkurl{repeat_free_counterexample},
+\nolinkurl{not_identifiesAt_repeat_free}, \nolinkurl{four_or_more_iff}\\
+\midrule
+Theorem~\ref{th:decision}. Decisions with repeats &
+\nolinkurl{DecisionBudget}, \nolinkurl{hit_eq_of_decision_budget},
+\nolinkurl{exists_reversal_of_not_decision_budget}, \nolinkurl{decision_iff}\\
+Proposition~\ref{pr:tie} & Written. Exact three-label decision budgets with a tie.\\
+Theorem~\ref{th:rates}, Lemmas~\ref{lem:stability} and~\ref{lem:test} &
+Written. Passive rates, stability and adaptive testing.\\
+Theorem~\ref{th:cells}, \eqref{eq:cell} &
+Written. Fixed-menu cell bounds and impossibility at zero.\\
+Theorems~\ref{th:nested} and~\ref{th:fairmenus}, Corollary~\ref{cor:menus} &
+Written. One-cut rates, fair hierarchy and equal coverage.\\
+Proposition~\ref{pr:finite} &
+Written. Finite matrix steps in Lean$^\dagger$ include
+\nolinkurl{fourth_slice_factor}, \nolinkurl{abs_column_gram_diag_sub_one_le},
+\nolinkurl{abs_missing_mul_inv_col_sq_le}.\\
+Lemma~\ref{lem:two} &
+Written. Power-six upper bound for a fair command with two fair labels.\\
+Section~\ref{sec:open}, Remark~\ref{rem:prep} &
+Open. General repeat-free decisions, smaller-cap rates, dimension and
+price, structural menu and piecewise-power classifications.\\
+\end{longtable}
+\endgroup
+
+From the repository root, run \texttt{python3 scripts/check\_thresholds.py}
+for Example~\ref{ex:window}. The script uses rational arithmetic, checks
+every permutation of the means and tests a coincident pair of thresholds.
+The output for $(-1/2,-1/4,1/2)$ follows.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+p* = 1/6, p** = 3/10
+p = 1/6: [(2, 1)]
+p = 1/4: [(2, 2), (3, 1)]
+p = 3/10: [(2, 2), (3, 1)]
+p = 1/3: [(2, 2)]
+\end{verbatim}
+\end{minipage}
+
+\appendix
+
+\section{A finite passive bound for fair signs}\label{app:fair}
+
+\begin{proposition}[Passive constants, written]\label{pr:finite}
+Under the hypotheses of Theorem~\ref{th:fairmenus}, passive observations
+at $(4,3)$ satisfy
+\[
+ \frac{9}{16384L_\zeta^2}\tau^{-8}\cost
+ \le N_*\le D_p\ceil{2F^2\tau^{-8}\eps^{-2}\log(2D_p/\alpha)} .
+\]
+The same bounds hold with additional cuts if $i,j$ belong to a triple
+always forced together or left free together and there are two fixed
+labels outside it never both forced while the triple is free.
+\end{proposition}
+\begin{proof}
+\emph{Upper bound.}
+Use pairs and quartets containing a repetition, omitting pure fourths.
+Counting unordered multisets gives
+\[
+ \binom{n+1}{2}+n(n-1)+\binom n2+n\binom{n-1}2=D_p .
+\]
+Let $\delta$ bound all product-mean discrepancies between $B,C$ on these
+designs. Write $X=B^{-1},Z=C^{-1},O=XC,\rho=\delta/\tau^2$.
+Fix a repeated label $v$. For $G=BB\T$ write
+$\mathcal S=B D_v B\T$ with $D_v=\diag(B_{vh}^2)$, and use primes for $C$.
+This slice is half the three pairings minus half the fourth moment.
+Indeed $G$ consists of signed pair means. Expanding the fourth
+moment of independent fair signs counts the all-equal index three
+times in the pairings instead of once. Thus
+\[
+ 2\mathcal S_{xy}=G_{vv}G_{xy}+2G_{vx}G_{vy}-\E(Y_v^2Y_xY_y).
+\]
+For $(x,y)\ne(v,v)$ all terms are observed. Each pairing changes by
+at most $2\delta$, since both factors have modulus at most one.
+This gives $(3\cdot2+1)\delta/2=7\delta/2$.
+Write $\mathcal S-\mathcal S'=E+a e_v e_v\T$ with $E_{vv}=0$, $e_v$ the coordinate vector.
+Then $\mx{XEX\T},\mx{XEZ\T}\le14\rho$, and
+$\mx{OO\T-I}\le4\rho$ by the covariance difference. Both estimates
+use the absolute row sums $2/\tau$ of the inverse as upper bounds
+twice. In the Gram estimate use $X(G'-G)X\T=OO\T-I$.
+Cyclicity of trace gives
+$\tr((O\T O-I)^2)=\tr((OO\T-I)^2)$, so each diagonal defect on the
+left before squaring is at most $4n\rho$ in modulus, by the Frobenius norm.
+
+Taking traces of $D_v-OD'_v O\T=X(\mathcal S-\mathcal S')X\T$ now gives
+\[
+ |a|\sum_h X_{hv}^2\le\delta+4n\rho+14n\rho\le(1+18n)\rho.
+\]
+Indeed $\tr D_v=G_{vv}$ and the column Gram defects are weighted by
+$C_{vk}^2$ summing to at most one. Swap the fits for the same estimate
+with $Z$. Thus $|aX_{hv}Z_{kv}|\le(1+18n)\rho$ by the arithmetic mean
+of the two square bounds. The identity
+\[
+ D_vO-OD'_v=X(\mathcal S-\mathcal S')Z\T-D_vX(G-G')Z\T
+\]
+follows by substituting the products: both terms containing
+$D_v B\T Z\T$ cancel, leaving $D_v O-OD'_v$. The respective entry
+bounds on $XEZ\T$, the missing term, and $D_v X(G-G')Z\T$ add to
+$(14+1+18n+4)\rho$. Thus with $\Delta_4=(19+18n)\rho$,
+\[
+ |O_{hk}|\,|B_{vh}^2-C_{vk}^2|\le \Delta_4\qquad\text{for every }h,k,v.
+\]
+
+Assume $4(n-1)\Delta_4<\tau^2$, since otherwise the unit range gives the
+desired hit bound. We claim $\tau B_{hh}|O_{hk}|\le4\Delta_4$ for $h\ne k$.
+Let $b=B_{hh}\ge d_h\ge\tau$. We have
+$d_h\sum_{r\ne k}|O_{hr}|\ge\tau$. For $O_{hk}<0$ use the unit row sum.
+Otherwise drop $O_{hk}Z_{kh}\le0$ in $(OZ)_{hh}=1/d_h$ and use
+$|Z_{rh}|\le1/\tau$. Thus some $l\ne k$ satisfies
+$\tau b|O_{hl}|\ge\tau^2/(n-1)>4\Delta_4$.
+If the claim fails then both squared columns $k,l$ of $C$ are within
+$\tau b/4$ of the squared column $h$ of $B$ in sup norm.
+At $x=k,l$, the peak $C_{xx}^2$ is at least $3b^2/4$ by comparison
+at row $h$. The two squares in row $x$ differ by less than
+$\tau b/2$, so both entries exceed $b/2$ and
+$|C_{xk}-C_{xl}|<\tau/2$.
+At any other root the difference of the two column entries equals
+the weighted sum of those differences at the callees, since the
+stopping term cancels. Its modulus is at most $p$ times the maximum.
+The maximum thus occurs at $k$ or $l$. But applying $Z$ to the
+difference gives $e_k-e_l$, forcing a maximum of at least $\tau/2$.
+This contradiction proves the claim.
+
+In $C=BO$ subtract $H^B_{ji}$ times row $i$ from row $j$, column $i$.
+The $h=i$ term cancels, and
+$|B_{jh}-H^B_{ji}B_{ih}|\le B_{hh}$.
+The off-diagonal bound and $C_{ii}\ge\tau$ give
+$|H^C_{ji}-H^B_{ji}|\le4(n-1)\Delta_4/\tau^2=F\delta/\tau^4$.
+On each of the $D_p$ multisets take the sample size in the proposition.
+Return positive precisely if some routing with $H_{ji}\ge \zeta+\eps$
+fits all empirical means within $r_0=\eps\tau^4/F$.
+Simultaneous errors strictly below $r_0$ ensure that a positive truth
+fits. Under a negative truth any such fit would be within $2r_0$
+strictly in population discrepancy, forcing hit difference less than
+$2\eps$. Hoeffding bounds the error by
+$2D_p\exp(-N_{\rm per} r_0^2/2)\le\alpha$. Extra cuts can be ignored.
+
+\smallskip
+\noindent\emph{Lower bound.}
+Name the triple $0=i,1=j,2$ and the anchors $3,4$.
+Let $z=2A_0\eps/s\le\min(u/2,s/4)$, so $z^2\le A_0\eps/2$.
+For $\theta=\pm z$ each triangle row sends $a=u+\theta$ to its successor and
+$b=u-\theta$ to its predecessor modulo three, and $(s-\tau)/2$ to each
+anchor. Each triangle row therefore stops with probability $\tau$.
+All weights are nonnegative by the bounds on $z,\tau$, and the remaining
+labels stop immediately. Starting at $1$ gives $H=b+aH_{20}$,
+while $H_{20}=a+bH$. Hence $H=(b+a^2)/(1-ab)$.
+Use $u+u^2=\zeta(1-u^2)$ and $1-ab=A_0+\theta^2$ to get
+\[
+ H-\zeta=\frac{-s\theta+(1-\zeta)\theta^2}{A_0+\theta^2}.
+\]
+Since $sz=2A_0\eps$ and $(1-\zeta+\eps)z^2\le A_0\eps$, the two
+choices $-z,z$ give the positive and negative margins respectively.
+
+If a cut forces the triple, all differences vanish. Otherwise fix exterior
+signs, including assigned constants, temporarily. For $\lambda=\tau/s\le1/2$
+the triangle means are $(1-\lambda)(S_3+S_4)/2+V_x$,
+where $V=M_\theta S_{\rm tri}$ and $M_\theta$ is circulant. For $\theta=z$ its first row,
+by solving $V_x=\tau S_x+aV_{x+1}+bV_{x-1}$ cyclically, is
+\[
+ (x,y,w)=\frac{\tau}{sD_1}(1-ab,a+b^2,b+a^2),
+ \qquad D_1=(1+u)^2+3z^2 .
+\]
+Indeed multiplying the proposed row by the first-step matrix gives
+zero in the last two coordinates and first numerator
+$1-3ab-a^3-b^3=s((1+u)^2+3z^2)$. Thus
+$x+y+w=\tau/s$. Reversal interchanges $y,w$. All odd moments of $V$
+vanish by simultaneous sign symmetry. The pair values are
+$x^2+y^2+w^2$ on the diagonal and $xy+yw+wx$ off it.
+For four triangle positions, patterns $2+2$ and $2+1+1$
+have a reflection preserving the monomial. Thus only triangle $3+1$
+words can differ, using every available run. For $0001$ the fourth
+moment is the sum of pairings minus twice the sum of column products.
+The difference of the latter sums is
+\[
+ x^3(w-y)+y^3(x-w)+w^3(y-x)
+ =(x+y+w)(x-y)(y-w)(w-x)
+ =-\frac{2\tau^4 z((1+u)^2-z^2)}{sD_1^3}.
+\]
+For the factorization use
+$x-y=\tau(1+u-z)/D_1$, $y-w=2\tau z/D_1$ and
+$w-x=-\tau(1+u+z)/D_1$. In the four-bit probability only the
+degree-four term changes. Taking account of the factor $-2$ and
+the $2^{-4}$ bit normalization gives the absolute bound
+\[
+ \frac{\tau^4 z((1+u)^2-z^2)}{4sD_1^3}
+ \le \frac{\tau^4\,2A_0\eps}{4s^2(1+u)^4}
+ =L_\zeta\tau^4\eps .
+\]
+Permuting positions and rotating or reflecting labels gives the same
+bound for every $3+1$ word.
+
+The two anchors are opposite with probability $1/2$ since at least one
+is free. In that event pair each triangle installation with its negative.
+The average of the products $\prod_a(1\pm\xi_a V_{x_a})$ is at least
+their geometric mean $\prod_a\sqrt{1-V_{x_a}^2}\ge(1-\lambda^2)^2$.
+In each world a changing word therefore has unconditional mass at least
+$(1-\lambda^2)^2/32\ge9/512$. An episode has at most 16 leaves, so its
+chi-square divergence is bounded by
+$I_0=16(512/9)L_\zeta^2\tau^8\eps^2$.
+
+For the sharper testing constant use the second moment of the likelihood
+ratio. At fixed seed, each conditional second moment is at most $1+I_0$,
+so the transcript second moment is at most $(1+I_0)^N$ by iteration.
+Cauchy--Schwarz gives $x^2\le(1+I_0)^N y$ for the positive-output
+probabilities $x,y$ in the two worlds, and Jensen preserves the inequality
+after averaging the seed. Hence $NI_0\ge\log((1-\alpha)^2/\alpha)
+\ge\frac12\log(1/\alpha)$ for $\alpha\le1/4$. The last inequality uses
+$(1-\alpha)^2\ge9/16>\sqrt\alpha$. Dividing by $I_0$ gives the lower
+coefficient $1/(2\cdot16\cdot512/9)=9/16384$ before $L_\zeta^{-2}$.
+\end{proof}
+
+\Needspace{20\baselineskip}
+\section{The two fair columns}\label{app:two}
+
+The following estimate gives the power-six upper bound in
+Theorem~\ref{th:rates} and Table~\ref{tab:nested} when the command is fair
+and exactly two labels are fair.
+
+\begin{lemma}[Stability with two fair labels, written]\label{lem:two}
+Let $B,C$ be feasible with exactly two fair labels $f,g$ and $n\ge3$.
+Write $O=B^{-1}C$, $K=\delta/\tau^2$ for $\delta\ge0$, $e=K/\tau$ and let
+$I$ denote the biased labels. Suppose $\det O>0$ and, for a constant
+$M\ge1$ depending only on $n,m$,
+\[
+\begin{aligned}
+ \mx{O\Lambda O\T-\Lambda}&\le MK,\\
+ |O_{hk}|\,\norm{m_h\col B h-m_k\col C k}&\le MK &&(\text{all }h,k),\\
+ \norm{\col B k-\col C k}&\le MK &&(k\in I),\\
+ |O_{hk}-\mathbf 1_{h=k}|&\le Me &&(h\in I\text{ or }k\in I).
+\end{aligned}
+\]
+Then for $a=f,g$,
+$\norm{\col B a-\col C a}\le C_0 B_{aa}e$ with $C_0$ depending only on
+$n,m,M$, provided $e$ is sufficiently small in those same parameters.
+In particular the corresponding hit error is at most $2C_0e$.
+\end{lemma}
+\begin{proof}
+Order the fair peaks $u=B_{ff}\le v=B_{gg}$ and write $b_h=B_{hh}$,
+$b'_k=C_{kk}$. Set
+\[
+ \mu=\min_{k\in I}|m_k|,\qquad A=4nM^2,\qquad J=6A/\mu,
+ \qquad Je\le 1/20 .
+\]
+In particular $K\le ue$ and $K\le e$.
+
+\smallskip
+\noindent\emph{Orientation.}
+Let $F$ be the fair square block of $O$. Its row sums differ from one by
+at most $nMe$ since $O\one=\one$. Its row Gram defect in operator norm
+is at most $\rho=2MK+2nM^2e^2\le Ae$. Indeed, in the fair principal
+block of $O\Lambda O\T$ the biased contribution is a sum of at most
+$n$ outer products of two-vectors with entries bounded by $Me$,
+weighted by $\lambda_k\le1$. The remaining entrywise error $MK$
+costs at most $2MK$ in spectral norm. Here $K\le e\le1$ and $M\ge1$.
+The column Gram defect has the same bound by singular values. The block
+diagonal matrix $\diag(I_{\lvert I\rvert},F)$ has least singular value
+at least $\sqrt{1-\rho}$, and differs from $O$ in operator norm by at
+most $nMe$ by the Frobenius bound. Every point on the segment therefore
+has least singular value at least $\sqrt{1-\rho}-nMe>0$ since
+$nMe\le Ae\le1/20$. By continuity the determinant at the block diagonal
+end has the sign of $\det O$, so $\det F>0$.
+Conjugate $F$ by the orthonormal sum and difference basis, writing
+$w,z$ for the new columns. The row sums show
+$\|w-(1,0)\T\|_2\le nMe\le Ae$. The column Gram bound gives
+$|w\T z|\le\rho$, $|\|z\|_2^2-1|\le\rho$. In particular
+\[
+ |z_1|\le \rho+Ae\sqrt{1+\rho}\le3Ae,\qquad
+ z_2^2\ge1-\rho-9A^2e^2>1/4 .
+\]
+Since $w_1\ge19/20$ and $|w_2 z_1|\le3A^2e^2$, a negative $z_2$
+would contradict $w_1z_2-w_2z_1>0$. Dividing the square error by
+$1+z_2$ gives $|z_2-1|\le\rho+9A^2e^2\le2Ae$.
+The Frobenius norm of the difference from the identity is unchanged
+by conjugation and is at most $\sqrt{1+9+4}\,Ae$. Thus
+$\mx{F-I_2}\le6Ae\le Je$.
+
+\smallskip
+\noindent\emph{Contributions from biased labels.}
+For $k\in I$, $a=f,g$, the residual hypothesis gives
+$b_k|O_{ka}|\le JK$ and $b'_k|O_{ak}|\le JK$.
+Sum the two fair columns in $C=BO$ and evaluate at row $g$.
+Their sum changes by at most $nMK$ by subtracting the biased columns
+from the row total. Row $f$ contributes an error at most $2uJe$,
+and the biased rows at most $2nJK$, because the mixed residual bound
+uses the biased peak and $|m_k|\ge\mu$. More explicitly, the difference
+at row $g$ of the two fair sums is
+\[
+ v(O_{gf}+O_{gg}-1)+B_{gf}(O_{ff}+O_{fg}-1)
+ +\sum_{k\in I} B_{gk}(O_{kf}+O_{kg}).
+\]
+Since $B_{gf}\le u$ and $K\le ue$, the triangle inequality gives
+\[
+ v|O_{gf}+O_{gg}-1|\le (3n+2)Jue .
+\]
+For biased $k$ expand
+\[
+ C_{gk}-B_{gk}=vO_{gk}+B_{gf}O_{fk}
+     + B_{gk}(O_{kk}-1)+\sum_{h\in I\setminus\{k\}}B_{gh}O_{hk}.
+\]
+The left side costs at most $MK$, the $f$ term at most $uJe$ and the
+diagonal term at most $2b'_k Me$ because $b_k\le b'_k+MK\le2b'_k$.
+For each summand compare $|m_h|b_h$ with $2|m_k|b'_k$.
+If the former is larger, the residual at row $h$ has column difference
+at least $|m_h|b_h/2$, so $B_{gh}|O_{hk}|\le2JK$.
+Otherwise $b_h\le2b'_k/\mu$ and $|O_{hk}|\le Me$, costing at most
+$2J^2b'_k e$. Adding and then multiplying by $|O_{gk}|$ gives
+\[
+ v|O_{gk}|\le6nJ^2(ue+b'_ke),\qquad
+ vO_{gk}^2\le12nJ^3ue .
+\]
+For the first estimate the sum of the individual bounds is at most
+$MK+uJe+2b'_kMe+2nJK+2nJ^2 b'_k e$, with
+$b_k\le2b'_k$ following from $MK\le M\tau e\le b'_k$.
+For the second, multiply the first by $|O_{gk}|$ and bound
+\[
+ ue|O_{gk}|+b'_ke|O_{gk}|
+ \le Jue^2+JKe\le2Jue .
+\]
+This avoids any comparison of a biased peak with the larger fair peak.
+
+\smallskip
+\noindent\emph{Absorption and normalization.}
+Since $O_{gg}>0$, the $g$ row Gram estimate gives
+\[
+ v|1-O_{gg}|\le v|1-O_{gg}^2|
+       \le(M+12n^2J^3)ue+vO_{gf}^2 .
+\]
+Indeed the squared norm of this weighted row is
+$O_{gg}^2+O_{gf}^2+\sum_{k\in I}\lambda_k O_{gk}^2$.
+Multiply its error by $v\le1$, use $K\le ue$, and sum the last estimate
+over at most $n$ indices.
+Combine with the fair row sum estimate. For
+$D=(3n+2)J+M+12n^2J^3$ this gives
+$v|O_{gf}|\le Due+Je\,v|O_{gf}|$, hence $v|O_{gf}|\le2Due$. Here we used
+$vO_{gf}^2\le Je\,v|O_{gf}|$ and $1-Je\ge1/2$.
+In column $f$ of $BO-B$ the diagonal term costs $uJe$, the $g$ term
+at most $2Due$, and the biased terms together at most $nJK$.
+In column $g$ the elementary bound $2vJe+nJK$ suffices.
+Take $C_0=(n+2)J+2D$. Subtracting $H^C_{xa}$ times the peak
+difference from the difference at row $x$ and dividing by $B_{aa}$
+proves the hit estimate.
+\end{proof}
+
+The cubic argument through the biased matching in Lemma~\ref{lem:stability}
+supplies these hypotheses with $M=M(n,m)$ for small $e$, including the
+off-block bounds. The determinant sign follows from feasibility.
+At $(3,2)$ the resulting error scale is $\delta/\tau^3$. Applying the same
+finite-design fit gives the power-six upper bound in this case.
+
+\section{Uniform estimates for passive experiments}\label{app:passiveproof}
+
+\subsection{Slice stability}
+\begin{proof}[Proof of Lemma~\ref{lem:stability}]
+Here are uniform choices for the implicit constants. Write
+$X=B^{-1},\ O=XC,\ K=\delta/\tau^2,\ e=K/\tau$ and
+$\lambda_*=\min_h\lambda_h>0$. Let $\mu$ be the smallest nonzero
+$|m_h|$, or one if all means vanish. Denote the absolute row-sum norm
+by $\|\cdot\|_{\rm row}$. We have $\|X\|_{\rm row}\le2/\tau$,
+and likewise for $C^{-1}$, directly from the first step.
+At order $q\le4$ use the cumulant formula
+\[
+ \sum_{\mathcal P}(-1)^{|\mathcal P|-1}(|\mathcal P|-1)!
+ \prod_{A\in\mathcal P}\E\prod_{r\in A}Y_{x_r}
+\]
+over partitions of the positions. Each block uses a legal sublist.
+By telescoping the product of moments of modulus at most one, its
+change is at most $|\mathcal P|\delta$. Thus the change of an observed
+cumulant is at most $75\delta$ (at order four the sum is
+$1+7\cdot2+6\cdot6+24$). For a covariance it is at most $3\delta$.
+
+\smallskip
+\noindent\emph{Two Gram bounds.}
+Transforming $G_C-G_B$ by $X,X\T$ gives
+$\mx{O\Lambda O\T-\Lambda}\le12K$. With
+$U=\Lambda^{-1/2}O\Lambda^{1/2}$, the spectral norm of $UU\T-I$ is
+at most $12nK/\lambda_*$. We may take this below $1/2$.
+The singular values give the same bound for $U\T U-I$, so
+\[
+ \mx{O\T\Lambda^{-1}O-\Lambda^{-1}}\le A K,\qquad
+ \mx O\le A,\qquad A=12n/\lambda_*^2.
+\]
+Every row and every column of $O$ has an entry of modulus at least
+$\sigma=\sqrt{\lambda_*/(2n)}$, by applying the lower singular value
+bound to rows and columns of $U$ and undoing the scaling.
+
+\smallskip
+\noindent\emph{Filling the missing entries.}
+Use a cubic slice divided by $-2$, with fixed index $x$ and diagonal
+$D_B=\diag(m_hB_{xh})$. Later use a fourth cumulant slice divided by
+two, fixing $x,x$ and taking $D_B=\diag((3m_h^2-1)B_{xh}^2)$.
+In either case $|D_{B,hh}|\le2$, and similarly for $C$.
+Only the pure entry is missing. Zero it in the slice discrepancy,
+then transform by $X,X\T$. Restoring its unknown value $a$ gives
+\[
+ O\Lambda D_C O\T-\Lambda D_B
+ =E+a\col X x\col X x\T,\qquad \mx E\le300 K .
+\]
+Suppose $|\tr D_C-\tr D_B|\le L K$. For the cubic we can take $L=1$
+since the trace is the observed singleton mean. Take the trace against
+$\Lambda^{-1}$ and cycle the first product. Replacing
+$O\T\Lambda^{-1}O$ by $\Lambda^{-1}$ costs at most $2nAK$.
+It follows that
+\[
+ |a|\col X x\T\Lambda^{-1}\col X x
+ \le (L+2nA+300n/\lambda_*)K .
+\]
+Since $\Lambda^{-1}\succeq I$, this also bounds each absolute entry
+of the missing term. Multiply the restored identity on the right by
+$\Lambda^{-1}O$. Replacing $O\T\Lambda^{-1}O$ again costs at most
+$2nA^2K$ per entry. The remaining left side is $OD_C-D_BO$.
+Consequently
+\begin{equation}\label{eq:cubic}
+ |O_{hk}|\,|D_{B,hh}-D_{C,kk}|\le R(L)K,\quad
+ R(L)=2nA^2+nA(300+L+2nA+300n/\lambda_*)/\lambda_* .
+\end{equation}
+This estimate holds simultaneously for every fixed $x$.
+
+\smallskip
+\noindent\emph{Biased matching.}
+Put $R_3=R(1)$ and $M_3=8R_3/\mu$. At a mixed fair and biased pair,
+use the biased peak, at least $\tau$, in \eqref{eq:cubic}. This gives
+$|O_{hk}|\le M_3 e$. Take $M_3 e<\sigma$. Each biased row and column
+has an entry larger than $M_3e$ in modulus, at a biased index. If
+two such entries share a row, their scaled columns of $C$ differ in
+sup norm by at most $2R_3\tau/M_3$. But applying $C^{-1}$ gives
+$m_k e_k-m_l e_l$, of norm at least $\mu$, whereas the upper bound
+after application is $4R_3/M_3<\mu$. The same calculation with $B^{-1}$
+works in a column. Thus the entries give a permutation $\pi$, each
+of modulus at least $\sigma$. The matched scaled columns differ by at
+most $R_3 K/\sigma$. All other entries touching a biased index cost
+at most $M_3e$, so $O\one=\one$ bounds the deviation of a matched
+entry from one by $n M_3e$.
+
+\smallskip
+\noindent\emph{Keeping the labels.}
+Here is the quantitative argument used twice. Suppose on a permutation
+of a subset of labels the columns match within $\Delta$ in sup norm
+after scaling on both sides by factors of modulus at least $\nu>0$.
+Pass to absolute values. Since the matched column of $C$ peaks at
+$\pi(h)$, comparing rows $h,\pi(h)$ gives, with $b_h=B_{hh}$,
+\[
+ 1-H^B_{\pi(h),h}\le 2\Delta/(\nu b_h).
+\]
+On a nontrivial cycle take a least peak $b=b_{h_0}$. Successive first
+hits give $H^B_{xa}\ge H^B_{xy}H^B_{ya}$. Thus each hit within this cycle
+is at least $1-2n\Delta/(\nu b)$, by multiplying along the cycle.
+The same inequality in both directions puts the two normalized
+columns at $h_0$ and another member within $2n\Delta/(\nu b)$.
+Applying row $h_0$ of $X$ gives exactly $1/b$, impossible if
+$4n\Delta<\nu\tau$. For biased labels use
+$\Delta=R_3K/\sigma,\ \nu=\mu$. This fixes the permutation, whence
+$\norm{\col B h-\col C h}\le P K$ with $P=R_3/(\mu\sigma)$.
+Row sums give $nPK$ for a sole fair column. For any column error $q$,
+subtract the fitted hit times the peak error and divide by the true
+peak to get hit error at most $2q/b_h$.
+
+\smallskip
+\noindent\emph{Fourth order.}
+The trace in the fourth calculation is
+\[
+ \tr D_B=2\sum_{m_h\ne0}m_h^2B_{xh}^2-(G_B)_{xx}.
+\]
+Only matched biased columns and the observed covariance occur, even
+when a fourth cumulant vanishes. Hence take $L=4nP+3$,
+$R_4=R(L)$, $M_4=64R_4$, $e_4=K/\tau^2$. At fair $h,k$,
+\eqref{eq:cubic} gives
+$|O_{hk}|\,|B_{xh}^2-C_{xk}^2|\le R_4 K$.
+Take $M_4e_4<\sigma$. Mixed entries are already below $\sigma$.
+Two fair entries above $M_4 e_4$ in modulus in the same fair row
+would put the corresponding squared columns within
+$2R_4\tau^2/M_4$. Their columns are then within $\tau/\sqrt{32}$
+since $|a-b|^2\le |a^2-b^2|$ for nonnegative entries. Applying
+$C^{-1}$ gives a vector of norm one, contradicting $2/\sqrt{32}<1$.
+Use $B^{-1}$ for columns. The resulting fair permutation matches
+columns within $\Delta=\sqrt{R_4K/\sigma}$. Take $4n\Delta<\tau$
+and use the cycle argument with $\nu=1$. In particular $C_{ii}\le2b_i$.
+
+Set $M_4'=\max(M_3,M_4)$. In column $i$ fair, expand $C-B=B(O-I)$.
+The diagonal term costs at most $nM_4'b_i e_4$ by row sums of $O$.
+Other fair peaks $b_h\le2C_{ii}$ cost at most $4M_4'b_i e_4$ each.
+For larger peaks evaluate the squared estimate at $h$ to get
+$b_h|O_{hi}|\le 4R_4K/(3b_h)\le 2R_4b_i e_4$.
+A biased term costs at most $R_3K/\mu$ by the cubic estimate at $h$.
+Since $K\le b_i e_4$, division by $b_i$ now gives the desired linear
+bound. All smallness requirements above hold for $e$ (respectively
+$e_4$) below a fixed positive threshold depending only on $n,m$.
+Above it, bound the hit error by one and enlarge the constant by the
+reciprocal threshold. This proves uniformity as $\tau$ decreases.
+\end{proof}
+
+\subsection{Lower-bound pairs for Theorem~\ref{th:rates}}\label{app:pairs}
+We construct a pair for each exponent, then bound every leaf probability
+with one expansion. Denote the transient index set by $\mathcal B$.
+Take a transient block and two additional labels called anchors. Each
+anchor stops with probability $1/2$ and otherwise calls the other. With
+$Z$ the average of their two conditional means, construct transient means
+\[
+ Y=\tau U S_{\rm block}+(\one-\tau U\one)Z .
+\]
+Specifically, take $M=U^{-1}$ with negative off-diagonals, diagonals
+in $(0,1)$ and positive row sums. Row $x$ calls other block labels with
+weights $-M_{xy}/M_{xx}$, stops with probability $\tau/M_{xx}$ and
+splits the remainder equally between anchors. The remainder is positive
+for small $\tau$ uniformly in a neighborhood of the chosen $M$.
+The first-step equation gives the display. Anchors never re-enter,
+so the internal hit is $U_{ji}/U_{ii}$, independent of $\tau$.
+Unused labels stop immediately.
+
+\smallskip
+\noindent\emph{Power six.}
+Outside the one-run exception choose four block labels including $i,j$,
+with two different means outside $i$ if the full vector is nonconstant.
+This is possible by adjoining one outside label differing from $j$ and
+filling the block. For constant means use any such four.
+The rotation construction in Theorem~\ref{th:decision} gives a strictly
+positive off-diagonal routing $R$ on the block with slack below one,
+hit exactly $\zeta$ and nonzero derivative. Set $U=2(I-R)^{-1}$.
+This scales the columns of the original channel by positive constants
+and keeps its hit. For clarity, the derivative for this new $U$ is
+\[
+ (U_j-\zeta U_i)\col \Omega i/U_{ii}.
+\]
+It is nonzero for the same choice of starting edges. Before the interior
+perturbation the numerator is twice $\Omega_{ji}$, or twice the added weight
+times $\Omega_{ki}$ when $\Omega_{ji}=0$. Choose the perturbation sufficiently
+small for both derivatives. Now take $U_\theta=U\exp(\theta \Omega)$.
+On a fixed closed interval $|\theta|\le\theta_0$ about zero all inverse
+inequalities persist. The hit derivative has constant sign and magnitude
+at least half its nonzero magnitude $a_0$ at zero. Thus
+$\theta=\pm 2\eps/a_0$ gives the two margins, possibly in reverse order.
+Take $\eps_0\le a_0\theta_0/2$. By compactness, the row sums of
+$U_\theta^{-1}$ have a positive minimum. Take $\tau_0$ below this
+minimum and at most $1/2$, which ensures feasibility independently of
+$\eps$. The quantities $U_\theta\one$, $U_\theta m_{\mathcal B}$ and
+$U_\theta\Lambda_{\mathcal B}U_\theta\T$ are constant, by differentiation
+and the generator identities. Thus $U_\theta S_{\mathcal B}$ has matching
+raw moments in all coordinates through degree two, including repeats.
+
+\smallskip
+\noindent\emph{Power eight.}
+Use three fair transient labels including $i$ and, if fair, $j$.
+The same rotation works on this triple and odd moments of its signal
+vanish. If $j$ is biased, use a fair internal outcome $k$ at any fixed
+hit $\zeta_0\in(\zeta,1)$, and let $j$ call $k$ with probability $\zeta/\zeta_0$ and
+otherwise stop. The hit and its derivative scale by $\zeta/\zeta_0$ and the
+extra conditional mean is affine in $Y_k$ with fixed outside term.
+Choose the derivative bound for this scaled hit and shrink $\tau_0$
+so the exterior call is legal. The first three raw moments match by
+symmetry and covariance matching. This construction with a biased
+outcome uses a sixth label.
+
+\smallskip
+\noindent\emph{Power two.}
+Use two transient labels and $U=2(I-R)^{-1}$ with just $R_{ji}=\zeta\pm\eps$.
+Zero off-diagonal weights are allowed since we do not rotate.
+Here $U_\theta=2(I+(\zeta+\theta)e_j e_i\T)$ with $\theta=\pm\eps$.
+On $|\theta|\le\min(\zeta,1-\zeta)/2$ all entries and derivatives are bounded
+and the minimum inverse row sum is at least $(1-\zeta)/4$. Only degree
+zero is required to match.
+
+\smallskip
+\noindent\emph{One expansion for the three pairs.}
+Condition on the signs outside $\mathcal B$. Write $W_\theta=U_\theta
+S_{\mathcal B}$. For a word of length $k\le t$ with roots $x_a$ and
+answers $\xi_a\in\{-1,1\}$, each conditional bit probability is
+$A_a+\tau d_a(W_\theta)_{z_a}$. For a transient root take
+\[
+ A_a=\tfrac12[1+\xi_a(1-\tau(U_\theta\one)_{x_a})Z],
+ \qquad d_a=\xi_a/2,\qquad z_a=x_a .
+\]
+For the biased exterior outcome take the convex combination of the
+corresponding factor at $k$ (the internal outcome) and
+$(1+\xi_a S_j)/2$, with weights $\zeta/\zeta_0,1-\zeta/\zeta_0$.
+For anchors and unused labels take $d_a=0$. In the power-two pair
+$U_\theta\one$ varies, so instead take $A_a=(1+\xi_a Z)/2$ on transient
+roots and use $W_\theta=U_\theta(S_{\mathcal B}-Z\one)$ there.
+In every case $A_a,d_a$ are independent of $\theta$, with moduli at most
+one. Conditional independence of fresh calls gives word probability
+\[
+ \sum_{J\subseteq\{1,\dots,k\}}\tau^{|J|}
+ \prod_{a\notin J}A_a\prod_{a\in J}d_a\
+ \E_{\mathcal B}\prod_{a\in J}(W_\theta)_{z_a}.
+\]
+Set $q=d/2$, so $q=3,4,1$ in construction order. For $|J|<q$ the two
+terms agree. Choose $M\ge1$ bounding the coordinates of $W_\theta$ and
+their derivatives on the fixed interval for every sign assignment.
+The product derivative is bounded by $|J|M^{|J|}$, by differentiating
+one factor at a time. For $\theta=\pm C\eps$, also after averaging the
+outside signs, the absolute gap is at most
+\[
+ 2C\eps\tau^q\sum_{l=q}^t\binom tl lM^l=:A_t\eps\tau^q .
+\]
+We may increase $A_t$ to at least one. This proves the required powers
+uniformly for any fixed cap and any list selected along a path.
+
+\smallskip
+\noindent\emph{Uniform support.}
+On opposite anchor signs the two anchor means are $\pm1/3$, with
+$Z=0$. Every answer has probability at least $1/3$ there. On the
+transient block $|Y_x|\le\tau M$, so after taking $\tau_0 M\le1/2$
+every bit has probability at least $1/4$. The exterior outcome inherits
+a floor $\zeta/(4\zeta_0)$ when present. A query to an isolated stopping label
+must be consistent on repetitions or the word is a common zero. For
+a consistent word choose opposite anchor signs and the required
+isolated signs, then extend to a full assignment. Its probability is at
+least $\pi_*=2^{-n}\prod_x(1-|m_x|)>0$. Let $\beta_*$ be the smallest applicable
+bit floor. Each possible leaf has mass at least $\pi_*\beta_*^t$ in
+both worlds. By $\log u\le u-1$, on their common support
+\[
+ \KL(P_+\Vert P_-)\le\sum_a\frac{(P_+(a)-P_-(a))^2}{P_-(a)}
+ \le \frac{2^t A_t^2}{\pi_*\beta_*^t}\tau^d\eps^2 .
+\]
+This bound holds conditional on every fixed seed and past. Applying
+Lemma~\ref{lem:test} proves the lower half of Theorem~\ref{th:rates}.
+To include a longer fixed cap only the last two constants change.
+
+\section{Intervention bounds with constants}\label{app:menus}
+
+\begin{proof}[Proof of Theorem~\ref{th:fairmenus}]
+The two price-dependent bounds on $\eps$ simplify to
+$\zeta(1-\zeta)/[4(1+2\zeta)]$ and $(1-\zeta)^2/[8(1+2\zeta)]$. Thus $\eps\le \zeta/4$
+and $\eps\le(1-\zeta)/8$. Since $\tau\le(1-\zeta)/[2(1+\zeta)]$, at either
+$h=\zeta\pm\eps$ we have
+\[
+ h\ge3\zeta/4,\qquad 1-h\ge7(1-\zeta)/8,\qquad
+ \tau/(1-h)\le4/7 .
+\]
+In particular $h<1-\tau$ and a single edge realizes either margin.
+For the general-mean result restrict its small rectangle to satisfy these
+same inequalities. For the passive row we use the finite bound in
+Proposition~\ref{pr:finite} of Appendix~\ref{app:fair}, which gives
+the constants for the two margins simultaneously. We give the other rows in increasing order of cost.
+
+\smallskip
+\noindent\emph{Command singleton.}
+Two assignments at $i$ have positive probabilities at $j$ differing
+by $H_{ji}$. Taking $\ceil{2\eps^{-2}\log(4/\alpha)}$ independent
+episodes per assignment suffices by Hoeffding for any means.
+For fair signs force just $+1$. The negative probability is $(1-H_{ji})/2$.
+Threshold at $(1-\zeta)/2$. By binomial monotonicity the worst tails occur
+at the two margins. There the variance is at most $(1-\zeta+\eps)/2$.
+The one-sided Bernstein bound for independent Bernoulli variables of
+variance $v$ at distance $a$ is $\exp[-Na^2/(2v+2a/3)]$.
+With $a=\eps/2$ the denominator is at most
+$1-\zeta+4\eps/3\le2(1-\zeta)$, giving the last upper entry.
+Conversely use only $j\to i$ of weight $h$. Four independent Bernoulli
+edge coins and common randomness simulate every tree even with extra
+cuts, as a run can use this edge at most once. For $h_-=\zeta-\eps$
+the divergence per coin is bounded by
+$4\eps^2/[h_-(1-h_-)]\le 8\eps^2/[\zeta(1-\zeta)]$.
+Four coins and the factor $1/4$ in Lemma~\ref{lem:test} give
+the denominator $128$.
+
+\smallskip
+\noindent\emph{Incoming coverage, upper bound.}
+For each $x\ne i$ choose one covering cut $J_x$ and set
+$A_{x\ell}=A^{J_x}_{x\ell}$ for its members, zero elsewhere.
+With probability $b_x=1-\sum_\ell A_{x\ell}\ge\tau$ the walk stops
+before the cut. Form an auxiliary chain with these transition rows,
+success at $i$ and failure with probability $b_x$. First entry makes
+its success vector $H_{\cdot i}$. We observe only bits.
+
+For fair signs all-minus gives positive probability $b_x/2$.
+Flip each cut member separately to add $A_{x\ell}$.
+With $\xi=\eps\sqrt\tau/(40n)$, each row uses at most $1+|J_x|\le n$
+settings, each with $\ceil{9\xi^{-2}\log(2n^2/\alpha)}$ trials.
+A union bound on the one relevant cell per setting gives
+$2n^2\exp(-N_{\rm per}\xi^2/9)\le\alpha$. The true routing is
+an admissible fit, so minimization doubles the empirical error at most.
+Use the binomial bound of Theorem~\ref{th:cells} with radius $\xi/3$
+and minimize the maximum square-root discrepancy. The resulting fitted
+errors are at most $2\xi/3<\xi$.
+If two square roots differ by at most $\xi$, their probabilities differ
+by at most $2\xi\sqrt q+\xi^2$ with $q$ the true probability. Thus
+\[
+ |\Delta A_{x\ell}|\le4\xi(\sqrt{A_{x\ell}}+\sqrt{b_x})+2\xi^2,\qquad
+ |\Delta b_x|\le4\xi\sqrt{b_x}+2\xi^2 .
+\]
+For general means add the all-plus negative probability to the all-minus
+positive probability to obtain $b_x$. Each is bounded by $b_x$.
+The same inequalities hold with this extra setting per row. Indeed the two cells used
+for a contrast have probabilities $q_0\le b_x$ and
+$q_0+A_{x\ell}$, and $\sqrt{q_0+A_{x\ell}}\le\sqrt{b_x}+\sqrt{A_{x\ell}}$.
+For $b_x$ add the two errors, counting the all-minus cell twice in
+the fair experiment. In the general case replace $n^2$ by the enlarged
+setting count in the sample allocation.
+
+Let $f$ be the fitted value including both absorbing boundaries $1,0$,
+$r_x=\E_x f(X_1)-f_x$ and $w_x=\E_x(f(X_1)-f_x)^2$ in the true chain.
+For expected transient visits $N_x$ from $j$, we have $\sum N_x\le1/\tau$
+and $\sum N_xb_x\le1$. Telescoping $f$ and $f^2$ gives
+\[
+ |H_{ji}-f_j|\le W=\sum N_x|r_x|,\qquad
+ \sum N_xw_x\le1+2W .
+\]
+For these identities, sum the conditional drifts $r_x$ and
+$w_x+2f_xr_x$ up to absorption. The terminal payoff is the success
+indicator. Its second moment is at most one and $|f_x|\le1$. Stopping
+first after a finite number of transitions and taking limits is
+valid by the geometric visit bound.
+Subtract $f_x$ from every destination value in the difference of true
+and fitted rows, including failure. The transition square-root terms
+cost at most $4\xi\sqrt{nw_x}$ by Cauchy--Schwarz. The rest cost at most
+$4n\xi\sqrt{b_x}+2n\xi^2$ since at most $n$ destinations occur.
+Apply Cauchy--Schwarz again with visit weights. For $\eta=\xi/\sqrt\tau$,
+\[
+ W\le4\sqrt n\,\eta\sqrt{1+2W}+4n\eta+2n\eta^2 .
+\]
+With $\eta=\eps/(40n)$ and $\sqrt{1+2W}\le1+W$ this implies
+$W\le\eps(1+W)/10+\eps/10+\eps/800$. Moving the $W$ term to the
+left gives $W<\eps$, so thresholding $f_j$ is correct.
+
+\smallskip
+\noindent\emph{Incoming coverage, lower bound.}
+Use all $g$ noncommand labels as a group. Each stops with probability
+$\tau$, calls $i$ with $q=\tau h/(1-h)$ and otherwise calls a uniform
+different group member. At $i$ stop with probability $\tau$ and otherwise
+call a uniform group member. The group hit solves $H=q+(1-\tau-q)H$,
+so $H=h$. We have
+\[
+ q\ge3\tau \zeta/4,\qquad 1-\tau-q\ge3/7,\qquad
+ |\Delta q|\le3\tau\eps/(1-\zeta)^2 .
+\]
+Every nonempty cut available without $\{i\}$ contains a group member.
+For the difference use
+$|\Delta q|=2\tau\eps/[(1-h_+)(1-h_-)]$, with $h_\pm=\zeta\pm\eps$.
+Reveal the path until stopping or entering the cut. At each free state
+the chance of entering the cut in the next step is at least $3/(7g)$.
+A changed step has divergence at most
+$(\Delta q)^2(1/q_-+1/(1-\tau-q_-))\le36\tau\eps^2/[\zeta(1-\zeta)^4]$,
+where $q_-$ uses the lower margin. Indeed the uniform group transitions
+contribute one aggregate term, and
+$1/q_-+1/(1-\tau-q_-)\le4/(3\tau \zeta)+7/3\le4/(\tau \zeta)$.
+For a truncated path the chain rule sums this bound times the
+probabilities of reaching successive free states. These are at most
+$(1-3/(7g))^l$ at step $l+1$. Letting the truncation grow gives at
+most $7g/3$ times the step bound for the full path (equivalently
+use lower semicontinuity for the limiting endpoint law).
+
+For passive operation reveal only the stopping endpoint. Let bars denote
+group averages and $a=(1-\tau-q)/(g-1)$. The first-step equations give
+\[
+ \bar Y=\frac{\bar S+q S_i}{1+q},\qquad
+ Y_x=\bar Y+\frac{\tau}{1+a}(S_x-\bar S)\ (x\ne i),\qquad
+ Y_i=\tau S_i+(1-\tau)\bar Y .
+\]
+Read off endpoint probabilities as coefficients. Each group coefficient
+is at least $3/(14g)$ using $(1/(1+q)-\tau)/g$ for a group root
+and $(1-\tau)/(g(1+q))$ at $i$. Indeed
+$1/(1+q)-\tau\ge1-q-\tau\ge3/7$ and $(1-\tau)/(1+q)\ge1/4$.
+The command coefficient is at least $q/(1+q)\ge3\tau \zeta/8$, including
+at $i$ where it increases by $\tau/(1+q)$. For a group root $x$
+and group endpoint $y$ the coefficient is
+\[
+ \frac1{g(1+q)}+\frac{\tau}{1+a}(\mathbf 1_{x=y}-1/g).
+\]
+Its derivative is bounded by $1/g+\tau/(g-1)\le2$ in modulus.
+At $i$ use the derivative of $(1-\tau)/(g(1+q))$.
+For the command coefficient the derivative is bounded by one.
+The chi-square bound is therefore at most
+\[
+ (\Delta q)^2\left(g\cdot4\frac{14g}3+\frac8{3\tau \zeta}\right)
+ \le(168+24)\frac{g^2\tau\eps^2}{\zeta(1-\zeta)^4}.
+\]
+For a nonempty cut the coefficient is at most $36\cdot7g/3=84g$
+before extracting $g^2$. Thus $256g^2\tau\eps^2/[\zeta(1-\zeta)^4]$
+bounds either per-root divergence. Draw the common installation once
+and simulate each successive answer using these richer observations.
+Each run uses fresh path randomness, so the same bound holds conditional
+on the revealed signs and the common history. Data processing, at most
+four roots and the factor $1/4$ in Lemma~\ref{lem:test} give
+$4\cdot4\cdot256=4096$ in the lower denominator for any means.
+
+\smallskip
+\noindent\emph{Exactly the other singletons, upper bound.}
+For fair signs forcing $h\ne i$ positive gives the signed mean
+$H_{\cdot h}$. Use these means and all passive pair products, at most
+$D=2n^2$ designs. Suppose the population discrepancies of two fits
+are at most $\delta$, and put $L=e_i\T C^{-1}$. Then
+$LH^C_{\cdot h}=0$ for $h\ne i$, so $|L\col B h|\le2\delta/\tau$.
+In $\col C i=G_C L\T$, replacing $G_C$ by $G_B$ and dropping terms
+other than column $i$ costs at most $4\delta/\tau$ by row sums.
+The same subtraction as for one cut bounds hit error by $8\delta/\tau^2$.
+Return positive if some routing on the positive margin side fits all
+empirical means within $\eps\tau^2/8$. When every error is strictly
+below this radius, a positive truth witnesses itself and a negative
+truth cannot have such a witness, since their hits differ by at least
+$2\eps$. Hoeffding and a union bound give the table. For radius $a=\eps\tau^2/8$, the
+failure probability is at most $2D\exp(-N_{\rm per} a^2/2)$, and
+$2/a^2=128\tau^{-4}\eps^{-2}$.
+
+\smallskip
+\noindent\emph{Exactly the other singletons, lower bound.}
+Use $a=n-2\ge3$ mixing anchors, each stopping with probability $1/2$
+and otherwise calling a uniform different anchor. Let $i$ stop with
+probability $\tau$ and otherwise call a uniform anchor. Let $j$ call
+$i$ with probability $h$, stop with probability $\tau(2-h)$ and
+otherwise call a uniform anchor. The remainder is nonnegative since
+at $\tau=s/2$, $h=\zeta$ it equals $3\zeta(1-\zeta)/[2(1+\zeta)]$. Increasing
+$h$ by $\eps$ reduces this by at most $\eps\le \zeta(1-\zeta)/[4(1+2\zeta)]$,
+and decreasing $\tau$ helps. The hit is $h$.
+Forcing $j$ erases the difference. Otherwise at most one anchor is
+forced. With $Z$ the average conditional mean at the anchors including
+that constant, we have
+\[
+ Y_i=(1-\tau)Z+\tau S_i,\qquad
+ Y_j=(1-2\tau)Z+\tau[(2-h)S_j+hS_i].
+\]
+In each conditional bit probability the coefficient of $\tau$ from
+the hidden $i,j$ signs and its $h$ derivative have modulus at most one.
+Linear terms vanish after averaging these two signs. In the word
+expansion, differentiating terms of degree at least two costs at most
+$\tau^2\sum_{k=2}^4 k\binom4k\le32\tau^2$. Thus each leaf gap is
+at most $64\tau^2\eps$.
+
+With probability at least $2^{-7}$, at least $a/4$ anchors have each
+sign, counting a possible forced one. For $3\le a\le7$ prescribe one
+balanced assignment. For $a\ge8$ the second moment of the plus count
+about $a/2$ is $a/4$ even with one fixed sign, so the failure probability
+is at most $4/a$ by Markov's inequality applied to the squared deviation.
+Indeed the variance is $(a-1)/4$ with one forced sign and the squared
+bias about $a/2$ is $1/4$. On the balanced event a free anchor
+of the desired sign can stop immediately. A free anchor of the other
+sign can call one of at least $a/4$ suitable anchors, with probability
+at least $(1/2)(a/4)/(a-1)$, then obtain that sign with probability
+at least $1/2$. Thus each free anchor gives either sign with probability
+at least $1/16$, and the uniform mixture at least
+$(a-1)/(16a)\ge1/24$. Both transient roots put weight at least
+$1-2\tau\ge2u$ on that mixture. Every compatible conditional factor
+is therefore at least $u/12$, including a forced response of probability
+one. Conditional independence and at most four factors give the
+unconditional floor $2^{-7}(u/12)^4=\beta$ even for repeated roots.
+Conflicting forced answers are common zeros. Use the chi-square bound
+on at most 16 leaves and Lemma~\ref{lem:test}. This gives
+$\beta/(4\cdot16\cdot64^2)=\beta/262144$ as claimed.
+\end{proof}
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{2pt}
+\setlength{\parsep}{0pt}
+\bibitem{ab} E. Abbe, T. Bendory, W. Leeb, J. M. Pereira, N. Sharon and A. Singer.
+\href{https://arxiv.org/pdf/1710.02793}{Multireference alignment is easier with an aperiodic translation distribution}.
+IEEE Trans. Inform. Theory 65 (2019), 3565--3584.
+\href{https://arxiv.org/pdf/1710.02793}{arXiv:1710.02793}.
+
+\bibitem{ace} J. Acharya, A. Bhattacharyya, C. Daskalakis and S. Kandasamy.
+\href{https://proceedings.neurips.cc/paper/2018/file/78631a4bb5303be54fa1cfdcb958c00a-Paper.pdf}{Learning and testing causal models with interventions}.
+NeurIPS 31 (2018), 9469--9481.
+\url{https://proceedings.neurips.cc/paper/2018/file/78631a4bb5303be54fa1cfdcb958c00a-Paper.pdf}.
+
+\bibitem{af} B. Afsari.
+\href{https://doi.org/10.1137/060655997}{Sensitivity analysis for the problem of matrix joint diagonalization}.
+SIAM J. Matrix Anal. Appl. 30 (2008), 1148--1171.
+doi:\href{https://doi.org/10.1137/060655997}{\nolinkurl{10.1137/060655997}}.
+
+\bibitem{ak} S. Akbari, J. Etesami and N. Kiyavash.
+\href{https://jmlr.org/papers/volume26/22-1516/22-1516.pdf}{Optimal experiment design for causal effect identification}.
+JMLR 26(28) (2025), 1--56.
+\url{https://jmlr.org/papers/v26/22-1516.html}.
+
+\bibitem{all} E. S. Allman, C. Matias and J. A. Rhodes.
+\href{https://doi.org/10.1214/09-AOS689}{Identifiability of parameters in latent structure models with many observed variables}.
+Ann. Statist. 37 (2009), 3099--3132.
+doi:\href{https://doi.org/10.1214/09-AOS689}{\nolinkurl{10.1214/09-AOS689}}.
+
+\bibitem{ag} A. Anandkumar, R. Ge, D. Hsu, S. M. Kakade and M. Telgarsky.
+\href{https://www.jmlr.org/papers/v15/anandkumar14b.html}{Tensor decompositions for learning latent variable models}.
+JMLR 15(80) (2014), 2773--2832.
+\url{https://www.jmlr.org/papers/v15/anandkumar14b.html}.
+
+\bibitem{ar} T. W. Anderson and H. Rubin.
+\href{https://digicoll.lib.berkeley.edu/record/112877}{Statistical inference in factor analysis}.
+Proc. Third Berkeley Symposium on Mathematical Statistics and Probability, vol.~V (1956), 111--150.
+\url{https://digicoll.lib.berkeley.edu/record/112877}.
+
+\bibitem{ba} A. S. Bandeira, B. Blum-Smith, J. Kileel, J. Niles-Weed, A. Perry and A. S. Wein.
+\href{https://arxiv.org/pdf/1712.10163v4}{Estimation under group actions: recovering orbits from invariants}.
+arXiv:1712.10163v4 (2023).
+
+\bibitem{bp} E. Bareinboim and J. Pearl.
+\href{https://arxiv.org/pdf/1210.4842}{Causal inference by surrogate experiments: $z$-identifiability}.
+UAI (2012), 113--120.
+\href{https://arxiv.org/pdf/1210.4842}{arXiv:1210.4842}.
+
+\bibitem{dec} A. Benenson.
+\href{https://github.com/abenenson/policy-identification/blob/v1.1.0/paper/policy-identification.pdf}{When simulation runs identify whether a policy change pays in a copy network}.
+Companion paper, version 1.1.0 (2026).
+\url{https://github.com/abenenson/policy-identification/blob/v1.1.0/paper/policy-identification.pdf}.
+
+\bibitem{design} A. Benenson.
+\href{https://github.com/abenenson/policy-identification/blob/v1.1.0/paper/substitution-designs.pdf}{Substitution designs for identifying a copy network}.
+Companion paper, version 1.1.0 (2026).
+\url{https://github.com/abenenson/policy-identification/blob/v1.1.0/paper/substitution-designs.pdf}.
+
+\bibitem{bh} A. Bhattacharyya, S. Gayen, S. Kandasamy, A. Maran and N. V. Vinodchandran.
+\href{https://proceedings.mlr.press/v119/bhattacharyya20a/bhattacharyya20a.pdf}{Learning and sampling of atomic interventions from observations}.
+PMLR 119 (2020), 842--853.
+\url{https://proceedings.mlr.press/v119/bhattacharyya20a.html}.
+
+\bibitem{bjo} S. Bonhomme, K. Jochmans and J.-M. Robin.
+\href{https://doi.org/10.1111/rssb.12110}{Non-parametric estimation of finite mixtures from repeated measurements}.
+J. R. Stat. Soc. B 78 (2016), 211--229.
+doi:\href{https://doi.org/10.1111/rssb.12110}{\nolinkurl{10.1111/rssb.12110}}.
+
+\bibitem{ch} L. Chen, A. Tirinzoni, M. Pirotta and A. Lazaric.
+\href{https://proceedings.mlr.press/v201/chen23a/chen23a.pdf}{Reaching goals is hard: settling the sample complexity of the stochastic shortest path}.
+PMLR 201 (2023), 310--357.
+\url{https://proceedings.mlr.press/v201/chen23a.html}.
+
+\bibitem{comon} P. Comon.
+\href{https://doi.org/10.1016/0165-1684(94)90029-9}{Independent component analysis, a new concept?}
+Signal Processing 36 (1994), 287--314.
+doi:\href{https://doi.org/10.1016/0165-1684(94)90029-9}{\nolinkurl{10.1016/0165-1684(94)90029-9}}.
+
+\bibitem{dl} C. Dellacherie, S. Mart\'inez and J. San Mart\'in.
+\href{https://arxiv.org/pdf/2002.09432}{Inverse M-matrix, a new characterization}.
+Linear Algebra Appl. 595 (2020), 182--191.
+\href{https://arxiv.org/pdf/2002.09432}{arXiv:2002.09432}.
+
+\bibitem{dr} M. Drton, M. Garrote-L\'opez, N. Nikov, E. Robeva and Y. S. Wang.
+\href{https://arxiv.org/pdf/2507.10767}{Causal discovery for linear non-Gaussian models with disjoint cycles}.
+PMLR 286 (2025), 1064--1083.
+\href{https://arxiv.org/pdf/2507.10767}{arXiv:2507.10767}.
+
+\bibitem{el} M. Q. Elahi, L. Wei, M. Kocaoglu and M. Ghasemi.
+\href{https://arxiv.org/pdf/2405.11548}{Adaptive online experimental design for causal discovery}.
+PMLR 235 (2024), 12385--12408.
+\href{https://arxiv.org/pdf/2405.11548}{arXiv:2405.11548}.
+
+\bibitem{eloy} A. Eloyan and S. K. Ghosh.
+\href{https://doi.org/10.1016/j.csda.2012.09.012}{A semiparametric approach to source separation using independent component analysis}.
+Comput. Statist. Data Anal. 58 (2013), 383--396.
+doi:\href{https://doi.org/10.1016/j.csda.2012.09.012}{\nolinkurl{10.1016/j.csda.2012.09.012}}.
+
+\bibitem{fp} M. Fiedler and V. Pt\'ak.
+\href{https://dml.cz/handle/10338.dmlcz/100526}{On matrices with non-positive off-diagonal elements and positive principal minors}.
+Czechoslovak Math. J. 12 (1962), 382--400.
+\url{https://dml.cz/handle/10338.dmlcz/100526}.
+
+\bibitem{gms} A. Garivier, P. M\'enard and G. Stoltz.
+\href{https://doi.org/10.1287/moor.2017.0928}{Explore first, exploit next: the true shape of regret in bandit problems}.
+Math. Oper. Res. 44 (2019), 377--399.
+doi:\href{https://doi.org/10.1287/moor.2017.0928}{\nolinkurl{10.1287/moor.2017.0928}}.
+
+\bibitem{gs} A. Guay and D. Stevanovic.
+\href{https://www.stevanovic.uqam.ca/Guay_Stevanovic_TensorSVD_SVAR.pdf}{A spectral framework for non-Gaussian SVARs}.
+Working paper, 10 August 2026.
+\url{https://www.stevanovic.uqam.ca/Guay_Stevanovic_TensorSVD_SVAR.pdf}.
+
+\bibitem{hoe} W. Hoeffding.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}.
+J. Amer. Statist. Assoc. 58 (1963), 13--30.
+doi:\href{https://doi.org/10.1080/01621459.1963.10500830}{\nolinkurl{10.1080/01621459.1963.10500830}}.
+
+\bibitem{hr} J.-C. H\"utter and P. Rigollet.
+\href{https://proceedings.mlr.press/v124/huetter20a/huetter20a.pdf}{Estimation rates for sparse linear cyclic causal models}.
+PMLR 124 (2020), 1169--1178.
+\url{https://proceedings.mlr.press/v124/huetter20a.html}.
+
+\bibitem{hyb} A. Hyttinen, V. Barin-Pacela and A. Hyv\"arinen.
+\href{https://proceedings.mlr.press/v180/hyttinen22a/hyttinen22a.pdf}{Binary independent component analysis: a non-stationarity-based approach}.
+PMLR 180 (2022), 874--884.
+\url{https://proceedings.mlr.press/v180/hyttinen22a.html}.
+
+\bibitem{heh} A. Hyttinen, F. Eberhardt and P. O. Hoyer.
+\href{https://www.jmlr.org/papers/volume13/hyttinen12a/hyttinen12a.pdf}{Learning linear cyclic causal models with latent variables}.
+JMLR 13 (2012), 3387--3439.
+\url{https://www.jmlr.org/papers/v13/hyttinen12a.html}.
+
+\bibitem{hy} A. Hyv\"arinen and S. M. Smith.
+\href{https://www.jmlr.org/papers/volume14/hyvarinen13a/hyvarinen13a.pdf}{Pairwise likelihood ratios for estimation of non-Gaussian structural equation models}.
+JMLR 14 (2013), 111--152.
+\url{https://www.jmlr.org/papers/v14/hyvarinen13a.html}.
+
+\bibitem{jin} J. Jin.
+\href{https://arxiv.org/pdf/2608.15840}{How many samples are needed to determine causal direction? Sharp minimax bounds for bivariate LiNGAM}.
+arXiv:2608.15840 (2026).
+
+\bibitem{kb} A. Kab\'an and E. Bingham.
+\href{https://doi.org/10.1007/11679363_18}{ICA-based binary feature construction}.
+ICA, LNCS 3889 (2006), 140--148.
+doi:\href{https://doi.org/10.1007/11679363_18}{\nolinkurl{10.1007/11679363_18}}.
+
+\bibitem{kb2} A. Kab\'an and E. Bingham.
+\href{https://doi.org/10.1016/j.neucom.2007.07.038}{Factorisation and denoising of 0--1 data: a variational approach}.
+Neurocomputing 71 (2008), 2291--2308.
+doi:\href{https://doi.org/10.1016/j.neucom.2007.07.038}{\nolinkurl{10.1016/j.neucom.2007.07.038}}.
+
+\bibitem{kcg} E. Kaufmann, O. Capp\'e and A. Garivier.
+\href{https://www.jmlr.org/papers/v17/kaufman16a.html}{On the complexity of best-arm identification in multi-armed bandit models}.
+JMLR 17(1) (2016), 1--42.
+\url{https://www.jmlr.org/papers/v17/kaufman16a.html}.
+
+\bibitem{kok} M. Kocaoglu, A. Dimakis and S. Vishwanath.
+\href{https://proceedings.mlr.press/v70/kocaoglu17a/kocaoglu17a.pdf}{Cost-optimal learning of causal graphs}.
+PMLR 70 (2017), 1875--1884.
+\url{https://proceedings.mlr.press/v70/kocaoglu17a.html}.
+
+\bibitem{lac} G. Lacerda, P. Spirtes, J. Ramsey and P. O. Hoyer.
+\href{https://arxiv.org/pdf/1206.3273}{Discovering cyclic causal models by independent components analysis}.
+UAI (2008), 366--374.
+\href{https://arxiv.org/pdf/1206.3273}{arXiv:1206.3273}.
+
+\bibitem{li} I. Lee, T. Jin and B. Aragam.
+\href{https://arxiv.org/pdf/2603.25796}{Beyond identifiability: learning causal representations with few environments and finite samples}.
+arXiv:2603.25796 (2026).
+
+\bibitem{lung} V. M. Lungu, A. Dhir, M. van der Wilk and I. Kontoyiannis.
+\href{https://proceedings.mlr.press/v337/lungu26a.html}{The relative value of interventional and observational samples in Bayesian causal linear Gaussian models}.
+PMLR 337 (2026), 4067--4099.
+\url{https://proceedings.mlr.press/v337/lungu26a.html}.
+
+\bibitem{mal} A. Malek and S. Chiappa.
+\href{https://papers.nips.cc/paper_files/paper/2021/file/b8102d1fa5df93e62cf26cd4400a0727-Paper.pdf}{Asymptotically best causal effect identification with multi-armed bandits}.
+NeurIPS 34 (2021), 21960--21971.
+\url{https://papers.nips.cc/paper_files/paper/2021/file/b8102d1fa5df93e62cf26cd4400a0727-Paper.pdf}.
+
+\bibitem{mb} E. Mapurunga and A. S. Bazanella.
+\href{https://arxiv.org/pdf/2007.09263}{Optimal allocation of excitation and measurement for identification of dynamic networks}.
+arXiv:2007.09263 (2020).
+
+\bibitem{mi} P. Misiakos and M. P\"uschel.
+\href{https://proceedings.mlr.press/v337/misiakos26a.html}{Learning stable digraphs from sparse-input linear structural causal models}.
+PMLR 337 (2026), 4561--4594.
+\url{https://proceedings.mlr.press/v337/misiakos26a.html}.
+
+\bibitem{ms} A. Myronenko and X. Song.
+\href{https://arxiv.org/pdf/0904.1613}{On the closed-form solution of the rotation matrix arising in computer vision problems}.
+arXiv:0904.1613 (2009).
+
+\bibitem{ou} N. Ouyang, K. Wang and A. Seigal.
+\href{https://arxiv.org/pdf/2606.18074}{Tensor-based second-order causal discovery}.
+arXiv:2606.18074 (2026).
+
+\bibitem{pe} A. Perry, J. Weed, A. S. Bandeira, P. Rigollet and A. Singer.
+\href{https://doi.org/10.1137/18M1214317}{The sample complexity of multireference alignment}.
+SIAM J. Math. Data Sci. 1 (2019), 497--517.
+doi:\href{https://doi.org/10.1137/18M1214317}{\nolinkurl{10.1137/18M1214317}}.
+
+\bibitem{rib} \'A. Ribot, A. Seigal and P. Zwiernik.
+\href{https://arxiv.org/pdf/2510.07525v1}{Beyond independent component analysis: identifiability and algorithms}.
+arXiv:2510.07525v1 (2025).
+
+\bibitem{bk} D. Rothenh\"ausler, C. Heinze, J. Peters and N. Meinshausen.
+\href{https://arxiv.org/pdf/1506.02494}{BACKSHIFT: learning causal cyclic graphs from unknown shift interventions}.
+NIPS 28 (2015), 1513--1521.
+\href{https://arxiv.org/pdf/1506.02494}{arXiv:1506.02494}.
+
+\bibitem{sw} T. Schramm and B. Weitz.
+\href{https://arxiv.org/pdf/1506.03137v3}{Symmetric tensor completion from multilinear entries and learning product mixtures over the hypercube}.
+arXiv:1506.03137v3 (2015).
+
+\bibitem{sem} P. Semnani, K. Usevich and E. Robeva.
+\href{https://arxiv.org/pdf/2610.23846}{Identifiability from moments in independent component analysis mixture models}.
+arXiv:2610.23846 (2026).
+
+\bibitem{sha} K. Shanmugam, M. Kocaoglu, A. G. Dimakis and S. Vishwanath.
+\href{https://proceedings.neurips.cc/paper/2015/file/b865367fc4c0845c0682bd466e6ebf4c-Paper.pdf}{Learning causal graphs with small interventions}.
+NIPS 28 (2015), 3195--3203.
+\url{https://proceedings.neurips.cc/paper/2015/file/b865367fc4c0845c0682bd466e6ebf4c-Paper.pdf}.
+
+\bibitem{sh} S. Shimizu, P. O. Hoyer, A. Hyv\"arinen and A. Kerminen.
+\href{https://www.jmlr.org/papers/volume7/shimizu06a/shimizu06a.pdf}{A linear non-Gaussian acyclic model for causal discovery}.
+JMLR 7 (2006), 2003--2030.
+\url{https://www.jmlr.org/papers/v7/shimizu06a.html}.
+
+\bibitem{squ} C. Squires, A. Seigal, S. S. Bhate and C. Uhler.
+\href{https://people.math.harvard.edu/~aseigal/squires2023linear.pdf}{Linear causal disentanglement via interventions}.
+PMLR 202 (2023), 32540--32560.
+\url{https://people.math.harvard.edu/~aseigal/squires2023linear.pdf}.
+
+\bibitem{tis} K. Tian, W. Kong and G. Valiant.
+\href{https://theory.stanford.edu/~valiant/papers/bernoulli_param.pdf}{Learning populations of parameters}.
+NIPS 30 (2017), 5778--5787.
+\url{https://theory.stanford.edu/~valiant/papers/bernoulli_param.pdf}.
+
+\bibitem{ca} D. Tramontano, Y. Kivva, S. Salehkaleybar, N. Kiyavash and M. Drton.
+\href{https://proceedings.mlr.press/v267/tramontano25a.html}{Causal effect identification in lvLiNGAM from higher-order cumulants}.
+PMLR 267 (2025), 59924--59944.
+\url{https://proceedings.mlr.press/v267/tramontano25a.html}.
+
+\bibitem{um} S. Umeyama.
+\href{https://doi.org/10.1109/34.88573}{Least-squares estimation of transformation parameters between two point patterns}.
+IEEE Trans. Pattern Anal. Mach. Intell. 13 (1991), 376--380.
+doi:\href{https://doi.org/10.1109/34.88573}{\nolinkurl{10.1109/34.88573}}.
+
+\bibitem{val} G. Valette.
+\href{https://doi.org/10.1215/ijm/1258138230}{Lipschitz triangulations}.
+Illinois J. Math. 49 (2005), 953--979.
+doi:\href{https://doi.org/10.1215/ijm/1258138230}{\nolinkurl{10.1215/ijm/1258138230}}.
+
+\bibitem{vs} R. A. Vandermeulen and R. Saitenmacher.
+\href{https://arxiv.org/pdf/2207.11164}{Generalized identifiability bounds for mixture models with grouped samples}.
+IEEE Trans. Inform. Theory 70 (2024), 2746--2758.
+\href{https://arxiv.org/pdf/2207.11164}{arXiv:2207.11164}.
+
+\bibitem{var} B. Var{\i}c{\i}, K. Shanmugam, P. Sattigeri and A. Tajer.
+\href{https://www.jmlr.org/papers/volume24/22-0969/22-0969.pdf}{Causal bandits for linear structural equation models}.
+JMLR 24(297) (2023), 1--59.
+\url{https://www.jmlr.org/papers/v24/22-0969.html}.
+
+\bibitem{vir} J. Virta, K. Nordhausen and H. Oja.
+\href{https://arxiv.org/pdf/1505.02613}{Joint use of third and fourth cumulants in independent component analysis}.
+arXiv:1505.02613 (2015).
+
+\bibitem{wai} H.-T. Wai, A. Scaglione and A. Leshem.
+\href{https://arxiv.org/pdf/1601.05834}{Active sensing of social networks}.
+arXiv:1601.05834 (2016).
+
+\bibitem{wu} X. Wu, G. Zhong, Y. C. Wang and R. Niu.
+\href{https://arxiv.org/pdf/2611.40460}{Inferring private network structure from public opinions in two layer opinion dynamics}.
+arXiv:2611.40460 (2026).
+
+\bibitem{zo} Z. Zhou, M. Q. Elahi and M. Kocaoglu.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/file/113e6f1d94af5df4f306fbcb3f82339f-Paper-Conference.pdf}{Sample efficient Bayesian learning of causal graphs from interventions}.
+NeurIPS 37 (2024), 9178--9204. \href{https://doi.org/10.52202/079017-0291}{doi:10.52202/079017-0291}.
+\end{thebibliography}
+\endgroup
+
+\end{document}
